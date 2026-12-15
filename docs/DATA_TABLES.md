@@ -11,21 +11,21 @@
 | 3 | 250 | 150 |
 | 4 | 450 | 200 |
 | 5 | 700 | 250 |
-| 6 | 1020 | 320 |
-| 7 | 1420 | 400 |
-| 8 | 1900 | 480 |
-| 9 | 2460 | 560 |
-| 10 | 3110 | 650 |
-| 11 | 3860 | 750 |
-| 12 | 4720 | 860 |
-| 13 | 5700 | 980 |
-| 14 | 6800 | 1100 |
-| 15 | 8050 | 1250 |
-| 16 | 9450 | 1400 |
-| 17 | 11010 | 1560 |
-| 18 | 12740 | 1730 |
-| 19 | 14640 | 1900 |
-| 20 | 16740 | 2100 |
+| 6 | 1000 | 300 |
+| 7 | 1350 | 350 |
+| 8 | 1750 | 400 |
+| 9 | 2200 | 450 |
+| 10 | 2700 | 500 |
+| 11 | 3250 | 550 |
+| 12 | 3850 | 600 |
+| 13 | 4500 | 650 |
+| 14 | 5200 | 700 |
+| 15 | 5950 | 750 |
+| 16 | 6750 | 800 |
+| 17 | 7600 | 850 |
+| 18 | 8500 | 900 |
+| 19 | 9450 | 950 |
+| 20 | 10450 | 1000 |
 
 ## Player forms
 
@@ -96,7 +96,7 @@
 | Wild Fang | predator | predator | 1.7 | 90 | 10 | 4 | 5.2 | 120 | 11 | 3 |
 | Forest Hunter | predator | predator | 2.2 | 140 | 14 | 6 | 5.4 | 190 | 12 | 1 |
 | Alpha Wolf | elite | elite | 3.2 | 360 | 20 | 10 | 5.6 | 480 | 13 | 1 |
-| Forest Guardian | boss | boss | 6.5 | 1500 | 18 | 12 | 3.6 | 1100 | 30 | boss (Lv 9) |
+| Forest Guardian | boss | boss | 6.5 | 1500 | 18 | 12 | 3.6 | 600 | 30 | boss (Lv 9) |
 
 Hazards: thorns ×6 (dps 4, slow 0.75). Food: berry ×30. Start level 1.
 
@@ -116,7 +116,7 @@ Hazards: thorns ×6 (dps 4, slow 0.75). Food: berry ×30. Start level 1.
 | Venom Scorpion | predator | predator | 2.7 | 210 | 18 | 12 | 5 | 280 | 12 | 2 |
 | Rock Monster | predator | predator | 3 | 300 | 22 | 20 | 4.2 | 330 | 11 | 2 |
 | Giant Venom Monster | elite | elite | 4.2 | 650 | 28 | 14 | 5 | 800 | 14 | 1 |
-| Desert Colossus | boss | boss | 8 | 4200 | 28 | 18 | 3.8 | 2400 | 32 | boss (Lv 11) |
+| Desert Colossus | boss | boss | 8 | 4200 | 28 | 18 | 3.8 | 1100 | 32 | boss (Lv 11) |
 
 Hazards: heat ×5 (dps 7, slow 1); quicksand ×5 (dps 0, slow 0.45). Food: cactus_fruit ×24. Start level 7.
 
@@ -135,7 +135,7 @@ Hazards: heat ×5 (dps 7, slow 1); quicksand ×5 (dps 0, slow 0.45). Food: cactu
 | Frost Wolf | predator | predator | 3 | 280 | 24 | 10 | 6 | 340 | 13 | 3 |
 | Ice Hunter | predator | predator | 3.6 | 360 | 28 | 14 | 5.6 | 420 | 13 | 2 |
 | Ancient Guardian | elite | elite | 5 | 950 | 34 | 24 | 4.2 | 1100 | 15 | 1 |
-| Ice Titan | boss | boss | 9.5 | 9500 | 46 | 28 | 3.8 | 3800 | 34 | boss (Lv 16) |
+| Ice Titan | boss | boss | 9.5 | 9000 | 40 | 28 | 3.8 | 1600 | 34 | boss (Lv 17) |
 
 Hazards: ice ×8 (dps 0, slow 1, slippery); snow ×6 (dps 0, slow 0.55); frost ×3 (dps 10, slow 0.7). Food: frost_berry ×24. Start level 12.
 

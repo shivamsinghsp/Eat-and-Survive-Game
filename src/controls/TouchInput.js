@@ -21,8 +21,11 @@ export class TouchInput {
     bind('#btn-ability', () => (this.abilityPressed = true));
     bind('#btn-dash', () => (this.dashPressed = true));
     bind('#btn-evolve-touch', () => handlers.onEvolve?.());
-    // prevent page scroll / zoom gestures during play
-    root.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    // Block scroll/zoom gestures only on gameplay surfaces (joystick + buttons + canvas).
+    // Menus, panels and modals must stay scrollable by touch.
+    const block = (e) => e.preventDefault();
+    for (const sel of ['#joy-zone', '#btn-ability', '#btn-dash']) root.querySelector(sel)?.addEventListener('touchmove', block, { passive: false });
+    document.getElementById('game-canvas')?.addEventListener('touchmove', block, { passive: false });
   }
   static isTouchDevice() {
     return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0 || window.matchMedia?.('(pointer: coarse)').matches;

@@ -18,7 +18,7 @@
 | IDLE | none | 0 |
 | WANDER | jittered wander angle; territory creatures drift home | 0.4 |
 | SEEK_FOOD | seek the nearest available food (≤ 15 units); consume it on arrival; give up after 8 s | 0.6 |
-| FLEE | flee from the target | `fleeSpeedMul` (1.12) |
+| FLEE | flee from the target; tire after 2.5 s (45% speed for 1.6 s); when fleeing the player, capped at 85% of the player's speed | `fleeSpeedMul` (1.12) |
 | CHASE | seek the target; pounce (×2.3 for 0.35 s within 4 units, 3 s cooldown) or charge (×2.4 for 0.6 s at 3–9 units, 5 s cooldown) | 1.0 / lunge |
 | ATTACK | close in; attack on cooldown: the player takes damage, AI prey is eaten (or damaged if too big) | 0.6 → 0.05 |
 | RECOVER | slow wander, regenerate 3% HP/s | 0.2 |
@@ -55,7 +55,7 @@ stateDiagram-v2
 
 ## 4. Detection
 * `SpatialGrid` (8-unit cells) is rebuilt every step and holds the player and all living creatures. Queries write into reusable arrays, so there is no per-frame garbage.
-* **Threat:** the nearest hunter (the player, a predator, an elite or an awake boss) within `detectionRange` that outsizes us by the eating ratio.
+* **Threat:** the nearest hunter (the player, a predator, an elite or an awake boss) within `detectionRange` that outsizes us by the eating ratio. The player is noticed only within 70% of that range.
 * **Prey:**
   * the nearest tiny or small creature we outsize;
   * or the player, if we outsize them or are hostile to them;
@@ -92,7 +92,7 @@ Speed is multiplied by status slow, and stun sets it to 0.
   * **volley:** a ring of 10 projectiles (16 when enraged) at 9–12 units/s, each dealing 0.9× attack.
   * **summon:** 3 minions (they do not respawn).
 * **Enrage:** at 40–50% HP. +25% speed, faster patterns and a denser volley.
-* **Leash:** if the player is more than 2.6× the arena radius away, the boss returns to the centre. After 3 s away it regenerates 0.5% of max HP per second.
+* **Leash:** if the player is more than 2.6× the arena radius away, the boss returns to the centre. After 8 s away it regenerates 0.3% of max HP per second.
 * **Defeat:**
   * XP and score;
   * the next world unlocked;

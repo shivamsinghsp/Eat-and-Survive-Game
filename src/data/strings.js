@@ -1,6 +1,7 @@
 // UI strings. Creature/form names stay in English (proper nouns).
 export const STRINGS = {
   en: {
+    levelsToGo: 'levels to go', coachMove: 'Move with WASD or the arrow keys', coachMoveTouch: 'Drag on the left side of the screen to move', coachEat: '🟢 Creatures with a GREEN ring are food – just touch them! The green arrow points to the nearest one.', coachDanger: '🔴 RED ring + ! = bigger than you. Run away, or fight back only when you are strong.', coachDash: '💨 Dash unlocked: press SHIFT to burst forward and catch fast prey', coachDashTouch: '💨 Dash unlocked: tap the small round button to burst forward', coachAbility: '💥 Press SPACE to use your evolution power', coachAbilityTouch: '💥 Tap the big round button to use your evolution power', coachBoss: '👑 You are strong enough! Find the red stone circle (crown on the minimap) to fight the boss.',
     tagline: 'Eat. Grow. Evolve. Dominate.', play: 'Play', continue: 'Continue', collection: 'Collection', howToPlay: 'How to Play',
     settings: 'Settings', sound: 'Sound', on: 'On', off: 'Off', back: 'Back', selectWorld: 'Choose a World', locked: 'Locked',
     startLevel: 'Start level', defeatToUnlock: 'Defeat {boss} to unlock', resume: 'Resume', restart: 'Restart', mainMenu: 'Main Menu',
@@ -26,6 +27,7 @@ export const STRINGS = {
     continueRun: 'Continue run', newRun: 'New run', world: 'World', min: 'min', sec: 's', edible: 'Edible', danger: 'Danger',
   },
   es: {
+    levelsToGo: 'niveles más', coachMove: 'Muévete con WASD o las flechas', coachMoveTouch: 'Arrastra en la parte izquierda para moverte', coachEat: '🟢 Las criaturas con anillo VERDE son comida: ¡tócalas! La flecha verde señala la más cercana.', coachDanger: '🔴 Anillo ROJO + ! = más grande que tú. Huye o lucha solo si eres fuerte.', coachDash: '💨 Embestida desbloqueada: pulsa SHIFT para acelerar', coachDashTouch: '💨 Embestida desbloqueada: toca el botón redondo pequeño', coachAbility: '💥 Pulsa ESPACIO para usar tu poder', coachAbilityTouch: '💥 Toca el botón redondo grande para usar tu poder', coachBoss: '👑 ¡Ya eres fuerte! Busca el círculo de piedras rojo (corona en el mapa) para luchar contra el jefe.',
     tagline: 'Come. Crece. Evoluciona. Domina.', play: 'Jugar', continue: 'Continuar', collection: 'Colección', howToPlay: 'Cómo jugar',
     settings: 'Ajustes', sound: 'Sonido', on: 'Sí', off: 'No', back: 'Volver', selectWorld: 'Elige un mundo', locked: 'Bloqueado',
     startLevel: 'Nivel inicial', defeatToUnlock: 'Derrota a {boss} para desbloquear', resume: 'Reanudar', restart: 'Reiniciar', mainMenu: 'Menú principal',
@@ -51,6 +53,7 @@ export const STRINGS = {
     continueRun: 'Continuar partida', newRun: 'Nueva partida', world: 'Mundo', min: 'min', sec: 's', edible: 'Comestible', danger: 'Peligro',
   },
   fr: {
+    levelsToGo: 'niveaux restants', coachMove: 'Déplace-toi avec ZQSD/WASD ou les flèches', coachMoveTouch: 'Glisse sur la gauche de l’écran pour te déplacer', coachEat: '🟢 Les créatures avec un anneau VERT sont de la nourriture : touche-les ! La flèche verte montre la plus proche.', coachDanger: '🔴 Anneau ROUGE + ! = plus gros que toi. Fuis, ou combats seulement si tu es fort.', coachDash: '💨 Ruée débloquée : appuie sur MAJ pour foncer', coachDashTouch: '💨 Ruée débloquée : touche le petit bouton rond', coachAbility: '💥 Appuie sur ESPACE pour utiliser ton pouvoir', coachAbilityTouch: '💥 Touche le gros bouton rond pour utiliser ton pouvoir', coachBoss: '👑 Tu es assez fort ! Trouve le cercle de pierres rouge (couronne sur la carte) pour affronter le boss.',
     tagline: 'Mange. Grandis. Évolue. Domine.', play: 'Jouer', continue: 'Continuer', collection: 'Collection', howToPlay: 'Comment jouer',
     settings: 'Paramètres', sound: 'Son', on: 'Oui', off: 'Non', back: 'Retour', selectWorld: 'Choisis un monde', locked: 'Verrouillé',
     startLevel: 'Niveau de départ', defeatToUnlock: 'Bats {boss} pour débloquer', resume: 'Reprendre', restart: 'Recommencer', mainMenu: 'Menu principal',

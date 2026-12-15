@@ -2,7 +2,7 @@
 
 **Current phase:** Phases 0–10 complete. Phase 11 (real-device QA and CrazyGames verification) is pending and needs resources outside the dev sandbox.
 **Last updated:** 2026-12-15
-**Version:** 1.0.0
+**Version:** 1.1.0
 
 ## Completed
 - [x] Workspace inspection. The game was first scaffolded inside the RapSora site repo, then moved to this repository at the user's request.
@@ -19,11 +19,17 @@
 - [x] CrazyGames adapter, ads policy, ZIP packaging, marketing captures.
 - [x] Tests: 72 Vitest tests, 16-check browser smoke test, balance simulation. All passing.
 
+## 1.1.0 playtest fixes (done)
+- [x] Scrolling fixed on every screen (desktop + touch).
+- [x] Prey catchable (flee-speed cap, stamina, later noticing, bigger gulp reach).
+- [x] Faster evolution (lower XP curve, auto-opening evolution screen).
+- [x] Clarity: solid rings, danger badges, guide arrows, evolution hint, legend, coach tips.
+- [x] Solid bodies: the player no longer clips into big creatures or bosses.
+
 ## Pending
 - [ ] Verify the CrazyGames requirements against the live docs (KI-001). The docs host was blocked in the sandbox.
 - [ ] Real-device performance and browser QA (KI-002, KI-003).
 - [ ] Test ads on the CrazyGames QA tool (KI-008).
-- [ ] Push the branch to GitHub once the Claude GitHub App has access (KI-009).
 
 ## Important implementation decisions
 - The simulation is headless and fully seeded (`GameSession`), so it is testable in Node and reproducible for the balance bot.

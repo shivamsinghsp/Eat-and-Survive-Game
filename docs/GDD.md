@@ -97,7 +97,7 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
 * **Rules:**
   * Edible when `player.size ≥ target.size × 1.2` (configurable as `BALANCE.eat.sizeRatio`).
   * The target must be alive and not already consumed.
-  * The target must be within `playerRadius + targetRadius + 0.45`.
+  * The target must be within `playerRadius + targetRadius + 0.8`.
   * Bosses can never be eaten.
   * Each eat awards `creature.xp × world.xpMultiplier`, heals 4% of max HP and adds growth progress.
   * At most one eat every 0.12 s, which keeps chomps readable.
@@ -111,6 +111,12 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
 * **Dependencies:** `ProgressionSystem`, `CreatureManager`, the spatial grid.
 * **Acceptance:** `tests/eating.test.js` (smaller eaten, larger refused, out-of-range refused, duplicate prevented, XP correct, bosses refused).
 
+**Catchability rules (v1.1):**
+* A creature fleeing from the player runs at most 85% of the player's current speed.
+* Runners tire after 2.5 s (45% speed for 1.6 s).
+* Prey notice the player at 70% of their detection range.
+* Guide arrows point to the nearest edible creature (green) and the nearest threat (red).
+
 ## 10. Combat mechanics
 
 * **Purpose:** let players turn the tables on bigger creatures and fight bosses.
@@ -121,6 +127,7 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
   * **Knockback** scales with the attacker/target size ratio.
   * Evade passives (Swift, Ghost Step, Void Hunger) can negate a melee hit and show "MISS".
   * The Thorn Armor passive reflects 20% of melee damage.
+  * **Solid bodies:** the player cannot pass through creatures that are too big to eat; overlap is resolved by mass (bosses 4× heavier).
 * **Edge cases:**
   * Status damage ignores invulnerability but is true damage.
   * Damage to dead targets is ignored.
@@ -137,7 +144,7 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
 
 ## 12. XP and leveling
 
-* XP is cumulative. The thresholds are `0, 100, 250, 450, 700, 1020, 1420, 1900, 2460, 3110, 3860, 4720, 5700, 6800, 8050, 9450, 11010, 12740, 14640, 16740` (levels 1–20).
+* XP is cumulative. The thresholds are `0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3250, 3850, 4500, 5200, 5950, 6750, 7600, 8500, 9450, 10450` (levels 1–20).
 * XP sources: eating, combat kills, food, missions and XP orbs dropped by elites and bosses.
 * World XP multipliers: Forest ×1.6, Desert ×1.4, Ice ×1.3, Dragon ×1.2. Boss rewards are absolute.
 * Per-level stat growth: HP +8%, Attack +7%, Defense +5%, Speed +1%.
@@ -145,10 +152,10 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
 
   | Milestone | Time |
   |---|---|
-  | Level 5 | about 2.5–3.5 min |
-  | Level 8 | about 5–6 min |
-  | Level 12 | about 8–14 min, depending on build and deaths |
-  | Full four-world clear (efficient bot) | about 20–25 min |
+  | Level 5 | about 1.1–1.5 min |
+  | Level 12 | about 5–6 min |
+  | Level 20 (Apex) | about 9–11 min |
+  | Full four-world clear (efficient bot) | about 14–20 min, including deaths |
 
   Human players, who explore, read and dodge less precisely, are expected to take roughly 30–45 minutes for a full clear.
 
@@ -170,7 +177,7 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
   * Choices are resolved from `EVOLUTION_TREE[currentForm]`. Invalid choices are rejected.
   * Evolving changes the **real player entity**: form, stats, size and collider, active ability and passive. It also restores HP, resets cooldowns, plays the transformation VFX and SFX, and records history.
   * Apex forms keep the passive of the stage-2 form they evolved from (`inheritPassive`).
-* **Interaction:** when evolution is ready, a pulsing **Evolve** button appears (key E). The evolution screen pauses the game. The player selects a card, presses **Evolve**, then confirms in a dialog, so selection is never accidental. **Later** postpones the choice until three levels past the milestone; after that the screen hides the Later button.
+* **Interaction:** when a milestone is reached, the evolution screen **opens automatically** after a short delay (not during boss fights) and pauses the game. A pulsing **Evolve** button (key E) also stays available. The player selects a card, presses **Evolve**, then confirms in a dialog, so selection is never accidental. **Later** postpones the choice until three levels past the milestone; after that the screen hides the Later button.
 * **Edge cases:**
   * Starting a later world (start level 7, 12 or 16) opens the screen right away, once per missed milestone.
   * Postponing never blocks levelling.
@@ -245,7 +252,7 @@ Finite-state machines: IDLE, WANDER, SEEK_FOOD, FLEE, CHASE, ATTACK, RECOVER, RE
 |---|---|---|---|---|
 | Green Forest | Beginner | 1 | Forest Guardian (9) | Trees, mushrooms, flowers, ponds with lily pads, winding paths, swaying grass, pollen |
 | Burning Desert | Intermediate | 7 | Desert Colossus (11) | Dunes, mesas, cacti, ruined pillars, bones, drifting sand |
-| Frozen Kingdom | Advanced | 12 | Ice Titan (16) | Snowy pines, ice spikes, crystals, snowfall, ice patches |
+| Frozen Kingdom | Advanced | 12 | Ice Titan (17) | Snowy pines, ice spikes, crystals, snowfall, ice patches |
 | Dragon's Land | Expert | 16 | Lava Dragon (20) | Volcanic rock, obsidian spikes, dragon ribs, dead trees, lava pools, embers |
 
 * Worlds are pure configuration (`data/worlds.js`). Layouts are generated deterministically from a seed (`WorldManager.generateLayout`) and shared by the simulation and the renderer.

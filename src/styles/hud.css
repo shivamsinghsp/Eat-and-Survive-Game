@@ -63,3 +63,15 @@
 .joy-base.active { display: block; }
 .joy-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
 #ui.touch-on .joy-zone { display: block; }
+
+/* clarity additions */
+.evo-hint { font-size: 11px; font-weight: 900; color: #e9d7ff; letter-spacing: .3px; }
+.coach { position: absolute; left: 50%; bottom: calc(118px + var(--safe-bottom)); transform: translateX(-50%); max-width: min(560px, 86vw); text-align: center;
+  background: rgba(12, 8, 32, .88); border: 2px solid rgba(255,255,255,.25); border-radius: 16px; padding: 10px 16px; font-weight: 800; font-size: 15px; line-height: 1.35;
+  box-shadow: var(--shadow); animation: pop .25s ease-out; }
+.map-legend { display: flex; gap: 6px; margin-bottom: 6px; }
+.lg { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: rgba(12,8,32,.8); border: 2px solid; }
+.lg-edible { border-color: #00e676; color: #b9ffd9; }
+.lg-danger { border-color: #ff1744; color: #ffc1cc; }
+#ui.touch-on .coach { bottom: calc(190px + var(--safe-bottom)); font-size: 14px; }
+@media (max-height: 500px) { .coach { bottom: auto; top: 96px; } }

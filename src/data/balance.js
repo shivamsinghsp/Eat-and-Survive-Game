@@ -4,15 +4,15 @@ export const BALANCE = Object.freeze({
   maxLevel: 20,
   /** Cumulative XP required to reach level (index + 1). Level 1 = 0 XP. */
   xpThresholds: Object.freeze([
-    0, 100, 250, 450, 700, 1020, 1420, 1900, 2460, 3110, 3860, 4720, 5700, 6800, 8050, 9450, 11010,
-    12740, 14640, 16740,
+    0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3250, 3850, 4500, 5200, 5950, 6750, 7600,
+    8500, 9450, 10450,
   ]),
   /** Levels where an evolution choice becomes available (stage 1, 2, 3). */
   evolutionLevels: Object.freeze([5, 12, 20]),
 
   eat: Object.freeze({
     sizeRatio: 1.2, // eater.size must be >= target.size * sizeRatio
-    rangePadding: 0.45, // world units beyond touching radii
+    rangePadding: 0.8, // world units beyond touching radii (a generous 'gulp' reach)
     healFraction: 0.04, // fraction of max HP restored per creature eaten
   }),
 
@@ -52,6 +52,13 @@ export const BALANCE = Object.freeze({
     maxChaseTime: 6,
     recoverTime: 2.5,
     fleeCalmTime: 2.0,
+    // Catchability: prey fleeing from the PLAYER can never be faster than this fraction of the player's
+    // current speed, they tire after `fleeStamina` seconds of running, and notice the player later.
+    fleeCapVsPlayer: 0.85,
+    fleeStamina: 2.5,
+    tiredDuration: 1.6,
+    tiredSpeed: 0.45,
+    playerNoticeFactor: 0.7,
     lowHealthFlee: 0.25,
     aggroDuration: 7,
     separationWeight: 1.4,

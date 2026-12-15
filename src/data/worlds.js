@@ -151,7 +151,7 @@ export const WORLDS = Object.freeze({
       { id: 'ice_hunter', count: 2 },
     ],
     elites: [{ id: 'ancient_guardian', count: 1, territoryRadius: 14 }],
-    boss: { id: 'ice_titan', requiredLevel: 16 },
+    boss: { id: 'ice_titan', requiredLevel: 17 },
     music: { root: 62, scale: [0, 2, 3, 7, 9], tempo: 80, wave: 'sine', pad: 'sine' },
     nextWorld: 'dragon',
   },

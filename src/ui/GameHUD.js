@@ -24,11 +24,12 @@ export class GameHUD {
     this.xpFill = el('div', { class: 'bar-fill xp' });
     this.xpText = el('span', { class: 'bar-text' });
     this.evoDots = el('div', { class: 'evo-dots' });
+    this.evoHint = el('div', { class: 'evo-hint' });
     const tl = el('div', { class: 'hud-tl' },
       el('div', { class: 'hud-id' }, el('div', { class: 'portrait-wrap' }, this.portrait, this.level), el('div', { class: 'hud-bars' }, this.name,
         el('div', { class: 'bar' }, this.hpGhost, this.hpFill, this.hpText),
         el('div', { class: 'bar small' }, this.xpFill, this.xpText),
-        this.evoDots)));
+        this.evoDots, this.evoHint)));
     this.bossWrap = el('div', { class: 'boss-bar hidden' });
     this.bossName = el('div', { class: 'boss-name' });
     this.bossFill = el('div', { class: 'bar-fill boss' });
@@ -50,7 +51,13 @@ export class GameHUD {
     this.evolveBtn = el('button', { class: 'evolve-btn hidden', id: 'btn-evolve-touch', onclick: () => game.openEvolution() }, el('span', { text: `🧬 ${t('evolve')}` }), el('small', { class: 'desk-only', text: t('pressE') }));
     const br = el('div', { class: 'hud-br' }, this.evolveBtn, el('div', { class: 'ability-row' }, this.dashBtn, this.abilityBtn));
     this.joyZone = el('div', { id: 'joy-zone', class: 'joy-zone' });
-    this.node.append(this.joyZone, tl, this.bossWrap, tr, el('div', { class: 'hud-bl' }, this.minimap), br);
+    this.coach = el('div', { class: 'coach hidden' });
+    this.legend = el('div', { class: 'map-legend' },
+      el('span', { class: 'lg lg-edible', text: t('edible') }),
+      el('span', { class: 'lg lg-danger', text: t('danger') }));
+    this.node.append(this.joyZone, tl, this.bossWrap, tr, el('div', { class: 'hud-bl' }, this.legend, this.minimap), br, this.coach);
+    this.coachShown = new Set();
+    this.coachTimer = 0;
     root.appendChild(this.node);
     this.mapTimer = 0;
     this.ctx = this.minimap.getContext('2d');
@@ -102,6 +109,15 @@ export class GameHUD {
         this.evoDots.append(el('span', { class: `evo-dot ${p.form.stage > i ? 'done' : p.level >= lv ? 'ready' : ''}`, title: `Lv ${lv}`, text: lv }));
       });
     });
+    // plain-language evolution progress
+    const nextNode = EVOLUTION_TREE[p.formId];
+    const evoText = !nextNode
+      ? `👑 ${t('apex')}`
+      : p.level >= nextNode.level
+        ? `🧬 ${t('evolveReady')}`
+        : `🧬 ${t('evolve')}: ${t('level')} ${nextNode.level} · ${nextNode.level - p.level} ${t('levelsToGo')}`;
+    this._set('evoHint', evoText, (v) => (this.evoHint.textContent = v));
+    this._coach(dt, s, p);
     // evolve button
     const avail = s.evolution.isAvailable();
     this._set('evo', avail, (v) => this.evolveBtn.classList.toggle('hidden', !v));
@@ -152,6 +168,39 @@ export class GameHUD {
       this.mapTimer = 0.2;
       this._drawMap(s);
     }
+  }
+
+  /** First-runs coaching: one short contextual tip at a time, each shown once per session. */
+  _coach(dt, s, p) {
+    const g = this.game;
+    if ((g.meta.profile.runs || 0) > 3) return;
+    this.coachTimer -= dt;
+    if (this.coachTimer > 0) return;
+    const st = s.runStats;
+    let tip = null;
+    if (!this.coachShown.has('move') && st.time < 6) tip = ['move', g.isTouch ? t('coachMoveTouch') : t('coachMove')];
+    else if (!this.coachShown.has('eat') && st.eaten < 3) tip = ['eat', t('coachEat')];
+    else if (!this.coachShown.has('danger') && this._dangerNear(s, p)) tip = ['danger', t('coachDanger')];
+    else if (!this.coachShown.has('dash') && p.level >= 3) tip = ['dash', g.isTouch ? t('coachDashTouch') : t('coachDash')];
+    else if (!this.coachShown.has('ability') && p.form.activeAbility) tip = ['ability', g.isTouch ? t('coachAbilityTouch') : t('coachAbility')];
+    else if (!this.coachShown.has('boss') && p.level >= s.worldDef.boss.requiredLevel && !s.bossController.defeated) tip = ['boss', t('coachBoss')];
+    if (!tip) {
+      this.coach.classList.add('hidden');
+      return;
+    }
+    this.coachShown.add(tip[0]);
+    this.coach.textContent = tip[1];
+    this.coach.classList.remove('hidden');
+    this.coachTimer = 6.5;
+    clearTimeout(this._coachHide);
+    this._coachHide = setTimeout(() => this.coach.classList.add('hidden'), 6000);
+  }
+
+  _dangerNear(s, p) {
+    for (const c of s.creatures) {
+      if (c.alive && c.position.distanceToSquared(p.position) < 196 && this.game.views.relation(c, p) < 0) return true;
+    }
+    return false;
   }
 
   _drawMap(s) {

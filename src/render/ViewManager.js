@@ -8,8 +8,57 @@ import { getForm } from '../data/evolutions.js';
 import { getCreature } from '../data/creatures.js';
 import { BALANCE } from '../data/balance.js';
 
-const IND_EDIBLE = basic(0x69f0ae, { opacity: 0.75, additive: true, side: THREE.DoubleSide });
-const IND_DANGER = basic(0xff3d3d, { opacity: 0.8, additive: true, side: THREE.DoubleSide });
+// Solid (non-additive) rings read clearly on every ground colour, including green grass and white snow.
+const IND_EDIBLE = new THREE.MeshBasicMaterial({ color: 0x00e676, toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+const IND_DANGER = new THREE.MeshBasicMaterial({ color: 0xff1744, toneMapped: false, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+const IND_OUTLINE = new THREE.MeshBasicMaterial({ color: 0x10202a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+
+/** "!" danger badge texture (drawn once). */
+let dangerTexture = null;
+function getDangerTexture() {
+  if (dangerTexture || typeof document === 'undefined') return dangerTexture;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ff1744';
+  g.beginPath();
+  g.arc(32, 32, 28, 0, Math.PI * 2);
+  g.fill();
+  g.lineWidth = 5;
+  g.strokeStyle = '#ffffff';
+  g.stroke();
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 44px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('!', 32, 35);
+  dangerTexture = new THREE.CanvasTexture(c);
+  dangerTexture.colorSpace = THREE.SRGBColorSpace;
+  return dangerTexture;
+}
+
+function arrowMesh(color) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0.55);
+  s.lineTo(0.42, -0.25);
+  s.lineTo(0, -0.05);
+  s.lineTo(-0.42, -0.25);
+  s.closePath();
+  const geo2 = new THREE.ShapeGeometry(s);
+  const m = new THREE.Mesh(geo2, new THREE.MeshBasicMaterial({ color, toneMapped: false, transparent: true, opacity: 0.97, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.01;
+  // dark outline so the arrow reads on any ground colour
+  const o = new THREE.Mesh(geo2, new THREE.MeshBasicMaterial({ color: 0x0b0820, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }));
+  o.rotation.x = -Math.PI / 2;
+  o.scale.setScalar(1.3);
+  o.renderOrder = 3;
+  const holder = new THREE.Group();
+  holder.add(o, m);
+  holder.renderOrder = 4;
+  m.renderOrder = 4;
+  return holder;
+}
 const PLAYER_ANIM = { idleBob: 0.05, walkCycle: 11, runCycle: 15 };
 
 /**
@@ -42,6 +91,10 @@ export class ViewManager {
     this.portal = null;
     this.time = 0;
     this.shadowsOn = true;
+    this.foodArrow = arrowMesh(0x00e676);
+    this.dangerArrow = arrowMesh(0xff1744);
+    this.foodArrow.visible = this.dangerArrow.visible = false;
+    this.root.add(this.foodArrow, this.dangerArrow);
     const on = (e, f) => bus.on(e, f);
     on(EV.CREATURE_SPAWNED, ({ creature }) => this.session && this._addView(creature));
     on(EV.CREATURE_REMOVED, ({ creature }) => this._removeView(creature));
@@ -58,6 +111,7 @@ export class ViewManager {
   }
 
   detach() {
+    this.foodArrow.visible = this.dangerArrow.visible = false;
     for (const [, v] of this.views) this._release(v);
     this.views.clear();
     if (this.playerView) {
@@ -110,12 +164,26 @@ export class ViewManager {
     v.userData.spawnT = 0;
     v.userData.animState = null;
     if (!v.userData.indicator) {
-      const ind = new THREE.Mesh(geo('ring', 0.6, 0.68, 32), IND_EDIBLE);
-      ind.rotation.x = -Math.PI / 2;
-      ind.position.y = 0.05;
-      ind.userData.rest = { px: 0, py: 0.05, pz: 0, rx: -Math.PI / 2, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1 };
+      const ind = new THREE.Group();
+      const outline = new THREE.Mesh(geo('ring', 0.54, 0.84, 40), IND_OUTLINE);
+      const ring = new THREE.Mesh(geo('ring', 0.58, 0.8, 40), IND_EDIBLE);
+      outline.rotation.x = ring.rotation.x = -Math.PI / 2;
+      outline.position.y = 0.045;
+      ring.position.y = 0.055;
+      outline.renderOrder = 1;
+      ring.renderOrder = 2;
+      ind.add(outline, ring);
+      ind.userData.ring = ring;
       v.add(ind);
       v.userData.indicator = ind;
+      const tex = getDangerTexture();
+      if (tex) {
+        const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+        badge.renderOrder = 20;
+        badge.visible = false;
+        v.add(badge);
+        v.userData.badge = badge;
+      }
     }
     this._setShadows(v);
     this.root.add(v);
@@ -323,7 +391,21 @@ export class ViewManager {
       if (ind) {
         const rel = c.alive ? this.relation(c, p) : 0;
         ind.visible = rel !== 0;
-        if (rel) ind.material = rel > 0 ? IND_EDIBLE : IND_DANGER;
+        if (rel) {
+          ind.userData.ring.material = rel > 0 ? IND_EDIBLE : IND_DANGER;
+          const pulse = rel > 0 ? 1 + Math.sin(this.time * 6 + c.id) * 0.07 : 1;
+          ind.scale.setScalar(pulse);
+        }
+        const badge = v.userData.badge;
+        if (badge) {
+          badge.visible = rel < 0 && c.kind !== 'boss';
+          if (badge.visible) {
+            // constant on-screen size regardless of creature size
+            const k = 0.9 / Math.max(0.3, c.size);
+            badge.scale.setScalar(k * (1 + Math.sin(this.time * 8) * 0.08));
+            badge.position.y = 1.25 + 0.35 / Math.max(0.3, c.size);
+          }
+        }
       }
     }
     const pv = this.playerView;
@@ -337,6 +419,7 @@ export class ViewManager {
       const marker = pv.getObjectByName('marker');
       if (marker) marker.rotation.z = this.time;
     }
+    this._updateGuides(p);
     this._updateFood();
     this._updatePickups();
     this._updateProjectiles();
@@ -349,6 +432,47 @@ export class ViewManager {
       u.ring.lookAt(camera.position);
       u.base.scale.setScalar(1 + Math.sin(this.time * 3) * 0.08);
     }
+  }
+
+  /** Ground arrows around the player: green → nearest edible creature, red → nearest nearby threat. */
+  _updateGuides(p) {
+    const s = this.session;
+    let food = null;
+    let foodD = 40 * 40;
+    let danger = null;
+    let dangerD = 14 * 14;
+    for (const c of s.creatures) {
+      if (!c.alive) continue;
+      const d = c.position.distanceToSquared(p.position);
+      const rel = this.relation(c, p);
+      if (rel > 0 && d < foodD) {
+        foodD = d;
+        food = c;
+      } else if (rel < 0 && d < dangerD + c.radius * c.radius * 4) {
+        dangerD = d;
+        danger = c;
+      }
+    }
+    const place = (arrow, target, minDist) => {
+      if (!p.alive || !target) {
+        arrow.visible = false;
+        return;
+      }
+      const dx = target.position.x - p.position.x;
+      const dz = target.position.z - p.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d < minDist) {
+        arrow.visible = false;
+        return;
+      }
+      arrow.visible = true;
+      const r = p.radius * (p.visualSize / p.size) + 1.0;
+      arrow.position.set(p.position.x + (dx / d) * r, 0.12, p.position.z + (dz / d) * r);
+      arrow.rotation.y = Math.atan2(dx, dz) + Math.PI; // shape points along -z after the x-rotation
+      arrow.scale.setScalar((0.8 + p.visualSize * 0.25) * (1 + Math.sin(this.time * 6) * 0.08));
+    };
+    place(this.foodArrow, food, p.radius + (food?.radius || 0) + 2.5);
+    place(this.dangerArrow, danger, 0);
   }
 
   /** +1 edible by the player, -1 dangerous to the player, 0 neutral. */

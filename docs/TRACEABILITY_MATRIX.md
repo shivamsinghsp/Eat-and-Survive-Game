@@ -39,3 +39,8 @@
 | NFR-008 | `ParticleManager` (ring buffer), `KeyedPool`, `DamageEffects` pool | inspection |
 | NFR-010 | `core/GameSession.js` (no DOM/three renderer imports) | all Vitest suites run in Node |
 | NFR-011 | `data/*.js` | `data.test.js` |
+| FR-065 | `styles/main.css` (scrollable `.screen`/`.modal`), `controls/TouchInput.js` (gesture blocking limited to gameplay surfaces) | smoke: collection/settings/mobile scroll checks |
+| FR-066 | `CreatureAI.fleeSpeedFrac`, `BALANCE.ai.fleeCapVsPlayer/fleeStamina/playerNoticeFactor` | `ai.test` Catchability suite |
+| FR-067 | `ViewManager` (indicator rings, danger badge, `_updateGuides`), `GameHUD` (legend, coach) | smoke: arrow/rings/coach checks |
+| FR-068 | `Game._bindPresentation` (EVOLUTION_AVAILABLE → `openEvolution`) | smoke: "evolution screen opens automatically" |
+| FR-069 | `GameSession._resolveBodies` | `combat.test` Solid bodies suite |

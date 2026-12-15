@@ -41,12 +41,14 @@ export class CreatureAI {
     const near = s.creatureGrid.query(c.position.x, c.position.z, range, this._near);
     let best = null;
     let bestD = range * range;
+    const playerRange2 = (range * AI.playerNoticeFactor) ** 2;
     for (const e of near) {
       if (e === c || !e.alive) continue;
       const isHunter = e.kind === 'player' || e.def?.aiType === 'predator' || e.def?.aiType === 'elite' || e.kind === 'boss';
       if (!isHunter || !CreatureAI.outsizes(e, c)) continue;
       if (e.kind === 'boss' && !e.awake) continue;
       const d = c.position.distanceToSquared(e.position);
+      if (e.kind === 'player' && d > playerRange2) continue; // the player is stealthier than wild hunters
       if (d < bestD) {
         bestD = d;
         best = e;
@@ -91,6 +93,28 @@ export class CreatureAI {
       }
     }
     return best;
+  }
+
+  /**
+   * Flee speed fraction with stamina: runners tire after AI.fleeStamina seconds (slow for AI.tiredDuration),
+   * and anything fleeing from the player is capped below the player's own speed so chases can be won.
+   */
+  static fleeSpeedFrac(c, threat, dt) {
+    let frac = c.def.fleeSpeedMul;
+    c.fleeTime = (c.fleeTime || 0) + dt;
+    if (c.tiredTimer > 0) {
+      c.tiredTimer -= dt;
+      frac = AI.tiredSpeed;
+      if (c.tiredTimer <= 0) c.fleeTime = 0;
+    } else if (c.fleeTime > AI.fleeStamina) {
+      c.tiredTimer = AI.tiredDuration;
+      frac = AI.tiredSpeed;
+    }
+    if (threat && threat.kind === 'player' && c.speed > 0) {
+      const cap = (threat.speed * (threat.slowFactor || 1) * AI.fleeCapVsPlayer) / c.speed;
+      frac = Math.min(frac, cap);
+    }
+    return frac;
   }
 
   // ───────────── decision step ─────────────
@@ -248,6 +272,7 @@ export class CreatureAI {
       },
       [S.WANDER]: {
         update: (c, dt) => {
+          if (c.fleeTime > 0) c.fleeTime = Math.max(0, c.fleeTime - dt);
           c.desired.set(0, 0, 0);
           wander(c, AI.wanderJitter, dt, ai.rng, c.desired);
           if (c.territoryRadius > 0 && c.position.distanceTo(c.home) > c.territoryRadius * 0.8) {
@@ -275,11 +300,11 @@ export class CreatureAI {
         },
       },
       [S.FLEE]: {
-        update: (c) => {
+        update: (c, dt) => {
           c.desired.set(0, 0, 0);
           const t = c.target;
           if (t && t.alive) flee(c, t.position.x, t.position.z, 1, c.desired);
-          setDesired(c, c.def.fleeSpeedMul);
+          setDesired(c, CreatureAI.fleeSpeedFrac(c, t, dt));
         },
       },
       [S.CHASE]: {

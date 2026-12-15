@@ -4,6 +4,7 @@ import { AIState } from '../src/utils/Constants.js';
 import { StateMachine } from '../src/ai/StateMachine.js';
 import { EV } from '../src/core/Events.js';
 import { BALANCE } from '../src/data/balance.js';
+import { CreatureAI } from '../src/systems/CreatureAI.js';
 
 const step = (session, seconds) => {
   const n = Math.round(seconds * 60);
@@ -134,5 +135,54 @@ describe('Creature AI', () => {
     expect(a.creatures.length).toBe(b.creatures.length);
     const sig = (s) => s.creatures.reduce((acc, c) => acc + c.position.x * 3 + c.position.z, 0);
     expect(sig(a)).toBeCloseTo(sig(b), 6); // seeded randomness → reproducible simulation
+  });
+});
+
+describe('Catchability', () => {
+  const run = (session, c, seconds) => {
+    for (let i = 0; i < seconds * 60; i++) {
+      session._rebuildGrid();
+      c.fsm.update(1 / 60);
+      session.creatureManager.integrate(c, 1 / 60);
+    }
+  };
+
+  it('every prey fleeing from the player is slower than the player', () => {
+    const { session } = makeSession();
+    const p = session.player;
+    for (const id of ['tiny_bug', 'little_mouse', 'forest_rabbit', 'little_bird', 'green_slime']) {
+      const c = addCreature(session, id, 30, 30);
+      for (let i = 0; i < 30; i++) {
+        const frac = CreatureAI.fleeSpeedFrac(c, p, 1 / 60);
+        expect(c.speed * frac).toBeLessThan(p.speed);
+      }
+    }
+  });
+
+  it('fleeing prey tire after their stamina runs out', () => {
+    const { session } = makeSession();
+    const c = addCreature(session, 'forest_rabbit', 3, 0);
+    const fast = CreatureAI.fleeSpeedFrac(c, null, BALANCE.ai.fleeStamina + 0.1);
+    expect(fast).toBe(BALANCE.ai.tiredSpeed);
+    expect(c.tiredTimer).toBeGreaterThan(0);
+  });
+
+  it('the player catches a fleeing mouse and a fleeing rabbit by chasing them', () => {
+    for (const id of ['little_mouse', 'forest_rabbit']) {
+      const { session } = makeSession();
+      const p = session.player;
+      if (id === 'forest_rabbit') session.progression.addXp(260); // level 3: big enough to eat a rabbit
+      const c = addCreature(session, id, 0, 6);
+      let t = 0;
+      while (c.alive && t < 15) {
+        const dx = c.position.x - p.position.x;
+        const dz = c.position.z - p.position.z;
+        const l = Math.hypot(dx, dz) || 1;
+        session.update(1 / 60, { x: dx / l, z: dz / l });
+        t += 1 / 60;
+      }
+      expect(c.consumed, `${id} caught`).toBe(true);
+      expect(t).toBeLessThan(10);
+    }
   });
 });
