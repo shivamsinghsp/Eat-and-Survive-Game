@@ -1,29 +1,43 @@
 # Development Status – Monster Evolution: Eat to Survive
 
-**Current phase:** Phase 2–4 (foundation + core gameplay systems) – work in progress.
+**Current phase:** Phases 0–10 complete. Phase 11 (real-device QA and CrazyGames verification) is pending and needs resources outside the dev sandbox.
 **Last updated:** 2026-12-15
+**Version:** 1.0.0
 
 ## Completed
-- The game is the root project of the `shivamsinghsp/eat-and-survive-game` repository. It was started inside the RapSora site repo and moved here.
-- Project scaffold: `package.json` (three 0.187, @dimforge/rapier3d-compat 0.21, vite 8, vitest 5, @fontsource Baloo 2 / Nunito), `vite.config.js`, `.gitignore`.
-- Data layer: `src/data/` balance, abilities (13), evolutions (13 forms + tree), creatures (46 incl. 4 bosses), worlds (4), missions, achievements.
-- Core: EventBus, Events, GameLoop (fixed 60 Hz step), Constants, Math/Random/ObjectPool utils.
-- Entities: Entity, Player, Creature, Boss, Food, Pickup.
-- AI: StateMachine, Steering, Navigation (SpatialGrid, ObstacleMap).
-- Systems: EatingSystem, CombatSystem.
+- [x] Workspace inspection. The game was first scaffolded inside the RapSora site repo, then moved to this repository at the user's request.
+- [x] Documentation package: 17 required docs plus `DATA_TABLES.md` (generated), `TRACEABILITY_MATRIX.md` and `FINAL_HANDOVER.md`.
+- [x] Foundation: Vite, renderer, camera, lighting, fixed-step loop, loading screen, error handling.
+- [x] Player, movement, collision (Rapier with ObstacleMap fallback), camera follow and zoom.
+- [x] Eating, XP, growth, HUD.
+- [x] Creature AI (FSM, steering, grid), spawning, predation, territories.
+- [x] Evolution (13 forms), evolution UI with confirmation, history persistence.
+- [x] Combat, 13 abilities, status effects, hazards, missions, achievements, death, restart, revive.
+- [x] 4 worlds, 4 bosses, portals, unlocks.
+- [x] Polish: VFX, procedural SFX and music, UI, responsive and touch layouts, quality presets, i18n (EN/ES/FR).
+- [x] Save system: versioned, validated, migration, corruption backup; CloudSave adapter.
+- [x] CrazyGames adapter, ads policy, ZIP packaging, marketing captures.
+- [x] Tests: 72 Vitest tests, 16-check browser smoke test, balance simulation. All passing.
 
-## Pending (next exact actions)
-1. Systems: Progression, Growth, Evolution, Ability, CreatureAI, CreatureManager, SpawnManager, Hazard, BossController, Mission, Achievement, WorldManager (layout), PlayerController.
-2. `core/GameSession.js` (headless simulation) + `core/GameManager.js` (state machine: MENU/PLAYING/PAUSED/EVOLVING/DEAD).
-3. Rendering: Renderer, CameraRig, Lighting, SceneManager/EnvironmentBuilder, procedural CreatureFactory + animator, particles, portraits.
-4. UI screens, input (keyboard + virtual joystick), AudioManager (WebAudio synth), SaveManager (versioned, validated, migration), CrazyGames adapter.
-5. Vitest tests, docs (17 files + handover + traceability), production build, ZIP.
+## Pending
+- [ ] Verify the CrazyGames requirements against the live docs (KI-001). The docs host was blocked in the sandbox.
+- [ ] Real-device performance and browser QA (KI-002, KI-003).
+- [ ] Test ads on the CrazyGames QA tool (KI-008).
+- [ ] Push the branch to GitHub once the Claude GitHub App has access (KI-009).
 
-## Key decisions
-- Simulation is fully separated from rendering so it can be unit-tested in Node.
-- All models are procedural (Three.js geometry) and original. `modelPath` values use `procedural:<plan>`.
-- Rapier is used for the player character controller against static obstacles. `ObstacleMap` is the fallback if Rapier fails to load, and it also handles creature collision.
-- The CrazyGames docs host was unreachable from the dev environment. SDK v3 method names were cross-checked against the published `@adlad/plugin-crazygames` package and must be verified against the official docs before submission.
+## Important implementation decisions
+- The simulation is headless and fully seeded (`GameSession`), so it is testable in Node and reproducible for the balance bot.
+- All art and audio are procedural and original (no licensing risk, tiny download).
+- Runs span worlds: bosses open portals that carry your creature onward. World Select starts later worlds at their start level and offers the missed evolutions immediately.
+- Evolution is player-triggered (Evolve button / E), not forced. "Later" disappears three levels after the milestone.
+- Player stats are always re-derived from (form, level) and are never loaded from saves.
+- The SDK is loaded dynamically with a 4 s timeout. The game never depends on it.
 
-## Open questions
-- Pushing to this repository is currently refused for this Claude session (GitHub App access). Work is committed locally on `claude/trusting-fermat-0cat9i`.
+## Current errors
+None known in automated runs (see `docs/KNOWN_ISSUES.md` for open, non-crash items).
+
+## Next exact actions
+1. `npm ci && npm test && npm run build && npm run smoke`
+2. Verify `docs/CRAZYGAMES_DEPLOYMENT.md` *(verify)* items online and adjust the cover sizes in `scripts/capture-marketing.mjs` if needed.
+3. Play on desktop GPU, Android and iOS. Record FPS in `docs/PERFORMANCE_OPTIMIZATION.md §10`.
+4. `npm run package` and upload to the CrazyGames QA tool.

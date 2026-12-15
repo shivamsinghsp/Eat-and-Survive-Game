@@ -2,7 +2,7 @@
   "name": "monster-evolution",
   "version": "1.0.0",
   "private": true,
-  "description": "Monster Evolution – Eat to Survive. A 3D creature-evolution survival game for HTML5 / CrazyGames.",
+  "description": "Monster Evolution \u2013 Eat to Survive. A 3D creature-evolution survival game for HTML5 / CrazyGames.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "package": "npm run build && node scripts/package-zip.mjs",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/smoke-test.mjs",
+    "balance": "node scripts/balance-sim.mjs",
+    "docs:tables": "node scripts/gen-doc-tables.mjs",
+    "marketing": "npm run build && node scripts/capture-marketing.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -23,5 +26,8 @@
   "devDependencies": {
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

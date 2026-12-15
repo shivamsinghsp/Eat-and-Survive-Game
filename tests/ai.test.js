@@ -132,5 +132,7 @@ describe('Creature AI', () => {
     for (let i = 0; i < 120; i++) a.update(1 / 60);
     for (let i = 0; i < 120; i++) b.update(1 / 60);
     expect(a.creatures.length).toBe(b.creatures.length);
+    const sig = (s) => s.creatures.reduce((acc, c) => acc + c.position.x * 3 + c.position.z, 0);
+    expect(sig(a)).toBeCloseTo(sig(b), 6); // seeded randomness → reproducible simulation
   });
 });

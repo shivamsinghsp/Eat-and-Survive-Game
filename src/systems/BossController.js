@@ -101,9 +101,12 @@ export class BossController {
       b.pattern = null;
       seek(b, a.x, a.z, 1, b.desired);
       b.speedFrac = Math.hypot(b.position.x - a.x, b.position.z - a.z) > 2 ? 0.9 : 0;
-      b.health = Math.min(b.maxHealth, b.health + b.maxHealth * 0.02 * dt);
+      b.leashTime = (b.leashTime || 0) + dt;
+      // slow regeneration only after the player has really left (prevents cheese without making retreats pointless)
+      if (b.leashTime > 3) b.health = Math.min(b.maxHealth, b.health + b.maxHealth * 0.005 * dt);
       return;
     }
+    b.leashTime = 0;
 
     // executing a telegraphed pattern
     if (b.telegraph) {
@@ -156,7 +159,7 @@ export class BossController {
     const p = s.player;
     const patterns = b.def.boss.patterns;
     const kind = patterns[b.patternIndex % patterns.length];
-    b.patternIndex += Math.random() < 0.3 ? 2 : 1;
+    b.patternIndex += this.session.rng() < 0.3 ? 2 : 1;
     b.pattern = kind;
     const windup = b.enraged ? 0.75 : 1.05;
     if (kind === 'slam') {
@@ -180,7 +183,7 @@ export class BossController {
     } else if (kind === 'summon') {
       const def = getCreature(b.def.boss.summon);
       for (let i = 0; i < 3 && def; i++) {
-        const ang = Math.random() * Math.PI * 2;
+        const ang = this.session.rng() * Math.PI * 2;
         const r = b.radius + 2.5;
         const c = s.spawner.spawn(def, { x: b.position.x + Math.sin(ang) * r, z: b.position.z + Math.cos(ang) * r });
         if (c) c.summoned = true;

@@ -153,7 +153,7 @@ Hazards: ice ×8 (dps 0, slow 1, slippery); snow ×6 (dps 0, slow 0.55); frost �
 | Hellhound | predator | predator | 3.8 | 480 | 34 | 14 | 6.4 | 520 | 14 | 3 |
 | Young Drake | predator | predator | 4.5 | 620 | 38 | 18 | 5.8 | 650 | 15 | 2 |
 | Lava Wyrm | elite | elite | 5.6 | 1400 | 46 | 26 | 5 | 1600 | 16 | 2 |
-| Lava Dragon | boss | boss | 11 | 20000 | 62 | 32 | 4.2 | 8000 | 36 | boss (Lv 20) |
+| Lava Dragon | boss | boss | 11 | 15000 | 62 | 32 | 4.2 | 8000 | 36 | boss (Lv 20) |
 
 Hazards: lava ×9 (dps 28, slow 0.8). Food: fire_fruit ×22. Start level 16.
 

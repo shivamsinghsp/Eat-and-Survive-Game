@@ -147,8 +147,10 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
   |---|---|
   | Level 5 | about 2.5–3.5 min |
   | Level 8 | about 5–6 min |
-  | Level 12 | about 9–18 min, depending on build and deaths |
-  | Full four-world clear | about 33–45 min |
+  | Level 12 | about 8–14 min, depending on build and deaths |
+  | Full four-world clear (efficient bot) | about 20–25 min |
+
+  Human players, who explore, read and dodge less precisely, are expected to take roughly 30–45 minutes for a full clear.
 
 ## 13. Creature growth
 

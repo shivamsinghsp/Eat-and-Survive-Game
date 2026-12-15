@@ -338,7 +338,7 @@ export const CREATURES = Object.freeze({
     id: 'lava_dragon', name: 'Lava Dragon', category: 'boss', aiType: 'boss', worlds: ['dragon'],
     description: 'The Dragon King. Only a true Apex can stand against it.',
     model: { plan: 'dragon', body: 0x8e0000, belly: 0xffab00, accent: 0x1a0000, eye: 0xffff00, glow: 0xff6d00, horns: { count: 4, color: 0x212121, size: 1.3 }, wings: { color: 0x5d0000 }, teeth: true, spikes: { count: 7, color: 0xffab00, size: 0.9 }, crest: 'crown', crestColor: 0xffd600 },
-    size: 11, health: 20000, attack: 62, defense: 32, speed: 4.2, xp: 8000, detectionRange: 36, attackCooldown: 1.1,
+    size: 11, health: 15000, attack: 62, defense: 32, speed: 4.2, xp: 8000, detectionRange: 36, attackCooldown: 1.1,
     boss: { patterns: ['slam', 'charge', 'volley', 'summon'], summon: 'lava_slime', projectileColor: 0xff6d00, enrageAt: 0.5 },
   }),
 });

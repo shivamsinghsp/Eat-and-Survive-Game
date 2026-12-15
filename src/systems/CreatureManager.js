@@ -17,6 +17,10 @@ export class CreatureManager {
   }
 
   add(c) {
+    // seeded randomness keeps simulations reproducible (tests, balance sim)
+    const rng = this.session.rng;
+    c.thinkTimer = rng() * BALANCE.ai.thinkInterval;
+    c.wanderAngle = rng() * Math.PI * 2;
     this.creatures.push(c);
     if (c.kind !== 'boss') this.session.ai.attach(c);
     this.bus.emit(EV.CREATURE_SPAWNED, { creature: c });
