@@ -1,6 +1,9 @@
 import { el, clear, ELEMENT_COLORS } from './dom.js';
 import { t } from '../core/I18n.js';
 import { getAbility } from '../data/abilities.js';
+import { FORMS } from '../data/evolutions.js';
+
+export const ELEMENT_ICON = { neutral: '🌱', fire: '🔥', nature: '🌿', shadow: '🌑' };
 import { BALANCE } from '../data/balance.js';
 
 const MAX = { health: 700, attack: 60, defense: 36, speed: 8 };
@@ -53,7 +56,10 @@ export class EvolutionScreen {
       el('div', { class: 'evo-current' },
         curUrl ? el('img', { class: 'portrait', src: curUrl, alt: '' }) : null,
         el('div', {}, el('div', { class: 'muted', text: `${t('level')} ${p.level}` }), el('div', { class: 'evo-cur-name', text: p.form.name }))),
-      el('h1', { class: 'evo-title', text: choices[0].apex ? `👑 ${t('apex')}` : t('chooseEvolution') }));
+      el('h1', { class: 'evo-title', text: choices[0].apex ? `👑 ${t('apex')}` : t('chooseEvolution') }),
+      p.form.element !== 'neutral'
+        ? el('div', { class: 'evo-path', style: { '--el': ELEMENT_COLORS[p.form.element] } }, `${ELEMENT_ICON[p.form.element]} ${t('yourPath', { element: t(`element_${p.form.element}`) })}`)
+        : el('div', { class: 'evo-path neutral' }, t('pathChoiceFinal')));
     const cards = el('div', { class: 'evo-cards' });
     for (const f of choices) {
       const nx = this._statsAt(f, p.level);
@@ -73,11 +79,25 @@ export class EvolutionScreen {
         f.passive ? el('div', { class: 'evo-ability passive' }, el('b', { text: `✦ ${f.passive.name}` }), el('span', { text: ` – ${f.passive.description}` })) : null);
       cards.append(card);
     }
+    // Other elements' forms of this stage are shown but inactive: the chosen element is permanent for the run.
+    const stage = choices[0].stage;
+    const lockedForms = Object.values(FORMS).filter((f) => f.stage === stage && !choices.includes(f));
+    const locked = lockedForms.length
+      ? el('div', { class: 'evo-locked' },
+        el('div', { class: 'evo-locked-title', text: `🔒 ${t('otherPathsLocked')}` }),
+        el('div', { class: 'evo-locked-row' }, lockedForms.map((f) => {
+          const url = g.portraits.get(`form:${f.id}`, f.model, { silhouette: true });
+          return el('div', { class: 'evo-locked-card', style: { '--el': ELEMENT_COLORS[f.element] }, title: f.name },
+            url ? el('img', { src: url, alt: '' }) : null,
+            el('span', { text: `${ELEMENT_ICON[f.element]} ${f.name}` }));
+        })))
+      : null;
     this.confirmBtn = el('button', { class: 'btn btn-primary btn-xl', disabled: true, onclick: () => this.confirm() }, `🧬 ${t('evolve')}`);
     const forced = s.player.level >= (choices[0].requiredLevel + 3); // nudge players who keep postponing
-    this.node.append(header, cards, el('div', { class: 'row center' },
+    const footer = el('div', { class: 'evo-footer' },
       forced ? null : el('button', { class: 'btn btn-ghost', onclick: () => this.later() }, t('laterEvolve')),
-      this.confirmBtn));
+      this.confirmBtn);
+    this.node.append(...[header, cards, locked, footer].filter(Boolean)); // Element.append(null) would print "null"
     this.node.classList.add('visible');
   }
   select(form, card) {

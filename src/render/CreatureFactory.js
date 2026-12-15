@@ -24,15 +24,32 @@ function pivot(x, y, z) {
 }
 
 // ───────────── shared features ─────────────
+const MENACE_SCLERA = [0xffffff, 0xfff3c0, 0xffd54f, 0xff3d3d];
+
+/** Menacing eye: narrowed almond shape, slit pupil, heavy angled brow, glow from menace 2. */
+function addMenaceEye(g, d, s, side, m, glowStyle) {
+  const sclera = glowStyle ? d.eye ?? MENACE_SCLERA[m] : MENACE_SCLERA[m];
+  g.add(mesh(geo('sphere', 0.13, 14, 12), m >= 2 || glowStyle ? basic(sclera) : toon(sclera), 0, 0, 0, s * 1.08, s * 0.6, s * 0.72));
+  const pupilCol = glowStyle && m < 3 ? 0x12081f : m >= 3 ? 0x1a0000 : DARK;
+  g.add(mesh(geo('sphere', 0.07, 10, 8), toon(pupilCol), 0, 0, 0.07 * s, s * 0.32, s * 0.95, s * 0.6));
+  if (m >= 2) g.add(mesh(geo('sphere', 0.2, 10, 8), basic(glowStyle ? d.glow ?? sclera : sclera, { opacity: 0.28, additive: true }), 0, 0, 0, s, s * 0.7, s * 0.6));
+  const brow = mesh(geo('box', 0.3, 0.075, 0.09), toon(d.accent ?? DARK), -side * 0.02 * s, 0.075 * s, 0.07 * s, s, s, s);
+  brow.rotation.z = side * (0.5 + m * 0.06);
+  g.add(brow);
+}
+
 function addEyes(parent, d, y, z, spread, scale = 1) {
   const e = d.eyes || {};
   const s = (e.size || 1) * scale;
   const style = e.style || 'cute';
+  const m = d.menace || 0;
   const eyes = [];
   for (const side of [-1, 1]) {
     const g = new THREE.Group();
     g.position.set(side * spread, y, z);
-    if (style === 'glow') {
+    if (m >= 1) {
+      addMenaceEye(g, d, s, side, Math.min(3, m), style === 'glow');
+    } else if (style === 'glow') {
       g.add(mesh(geo('sphere', 0.1, 12, 10), basic(d.eye ?? 0xffffff), 0, 0, 0, s, s * 0.8, s * 0.6));
       g.add(mesh(geo('sphere', 0.14, 12, 10), basic(d.glow ?? d.eye ?? 0xffffff, { opacity: 0.35, additive: true }), 0, 0, 0, s, s, s * 0.6));
     } else {
@@ -54,6 +71,27 @@ function addEyes(parent, d, y, z, spread, scale = 1) {
 function addMouth(parent, d, y, z, w = 0.16) {
   const mouth = new THREE.Group();
   mouth.position.set(0, y, z);
+  const menace = Math.min(3, d.menace || 0);
+  if (menace >= 1) {
+    // snarl: wide open jaw with fangs (upper always, lower from menace 2)
+    const ww = w * (1.25 + menace * 0.12);
+    mouth.add(mesh(geo('sphere', 0.5, 12, 8), toon(0x2a0612), 0, 0, 0, ww, ww * (0.5 + menace * 0.08), ww * 0.32));
+    mouth.add(mesh(geo('sphere', 0.5, 10, 6), toon(0xc2185b), 0, -ww * 0.12, 0.004, ww * 0.6, ww * 0.18, ww * 0.25));
+    const fang = (fx, up) => {
+      const f = mesh(geo('cone', 0.03 * (1 + menace * 0.35), 0.1 * (1 + menace * 0.45), 6), toon(0xfffde7), fx, up ? -ww * 0.2 : ww * 0.2, 0.035);
+      f.rotation.x = up ? 0 : Math.PI;
+      mouth.add(f);
+    };
+    for (const side of [-1, 1]) {
+      fang(side * ww * 0.3, false);
+      if (menace >= 2) {
+        fang(side * ww * 0.14, false);
+        fang(side * ww * 0.22, true);
+      }
+    }
+    parent.add(mouth);
+    return mouth;
+  }
   const m = mesh(geo('sphere', 0.5, 12, 8), toon(0x3a1020), 0, 0, 0, w, w * 0.35, w * 0.3);
   mouth.add(m);
   if (d.teeth) {
@@ -264,12 +302,32 @@ function buildBiped(d, root, P) {
   const body = pivot(0, 0, 0);
   root.add(body);
   P.body = body;
-  const [bx, by, bz] = d.bodyScale || [1, 1, 1];
+  const [bx0, by0, bz] = d.bodyScale || [1, 1, 1];
+  const mn = Math.min(3, d.menace || 0);
+  // evolved forms lose the baby-round silhouette: broader shoulders, taller frame, smaller belly
+  const bx = bx0 * (1 + 0.06 * mn);
+  const by = by0 * (1 + 0.05 * mn);
   const bodyMat = toon(d.body, d.translucent ? { opacity: 0.82 } : {});
   const torso = mesh(geo('sphere', 0.5, 20, 16), bodyMat, 0, 0.52 * by, 0, 0.92 * bx, 0.98 * by, 0.86 * bz, true);
   torso.name = 'torso';
   body.add(torso);
-  body.add(mesh(geo('sphere', 0.5, 16, 12), toon(d.belly ?? d.body), 0, 0.44 * by, 0.16 * bz, 0.62 * bx, 0.66 * by, 0.6 * bz));
+  body.add(mesh(geo('sphere', 0.5, 16, 12), toon(d.belly ?? d.body), 0, 0.44 * by, 0.16 * bz, (0.62 - mn * 0.05) * bx, (0.66 - mn * 0.06) * by, 0.6 * bz));
+  if (mn >= 1) {
+    // heavy shoulders / pecs and war-paint markings under the eyes
+    for (const side of [-1, 1]) {
+      body.add(mesh(geo('sphere', 0.5, 12, 10), bodyMat, side * 0.3 * bx, 0.74 * by, -0.02, 0.36 * (0.8 + mn * 0.15), 0.3, 0.38));
+      const paint = mesh(geo('box', 0.11, 0.025, 0.02), toon(d.accent ?? DARK), side * 0.2 * bx, 0.63 * by, 0.43 * bz);
+      paint.rotation.z = side * -0.5;
+      body.add(paint);
+      if (mn >= 2) {
+        const paint2 = mesh(geo('box', 0.09, 0.022, 0.02), toon(d.accent ?? DARK), side * 0.23 * bx, 0.6 * by, 0.42 * bz);
+        paint2.rotation.z = side * -0.5;
+        body.add(paint2);
+      }
+    }
+    // jutting lower jaw
+    body.add(mesh(geo('sphere', 0.5, 12, 8), bodyMat, 0, 0.5 * by, 0.36 * bz, 0.34 + mn * 0.03, 0.14, 0.18));
+  }
   if (d.shell) body.add(mesh(geo('sphere', 0.5, 14, 10), toon(d.shell, { flat: true }), 0, 0.6 * by, -0.14 * bz, 0.86 * bx, 0.82 * by, 0.7 * bz));
   if (d.glow) body.add(mesh(geo('sphere', 0.07, 8, 6), basic(d.glow), 0, 0.5 * by, 0.43 * bz));
   P.eyes = addEyes(body, d, 0.72 * by, 0.36 * bz, 0.17 * bx, 1);
@@ -285,7 +343,8 @@ function buildBiped(d, root, P) {
     const arm = pivot(side * 0.42 * bx, 0.55 * by, 0.05);
     arm.add(mesh(geo('sphere', 0.11, 10, 8), toon(d.body), side * 0.04, -0.1, 0.02, 0.9, 1.3, 0.9));
     if (d.claws) for (let i = -1; i <= 1; i++) {
-      const cl = mesh(geo('cone', 0.025, 0.08, 5), toon(0xf5f5f5), side * 0.05 + i * 0.03, -0.23, 0.06);
+      const ck = 1 + mn * 0.35;
+      const cl = mesh(geo('cone', 0.025 * ck, 0.08 * ck, 5), toon(mn >= 2 ? 0xfff8e1 : 0xf5f5f5), side * 0.05 + i * 0.03 * ck, -0.23 - mn * 0.02, 0.06);
       cl.rotation.x = Math.PI * 0.9;
       arm.add(cl);
     }
@@ -527,7 +586,33 @@ function buildGolem(d, root, P) {
 }
 
 /** Build a creature model. Returns a THREE.Group with userData.parts and userData.plan. */
-export function buildCreatureModel(desc) {
+/** Extra danger features for menace ≥ 2 (horns/spikes/claws if the design lacks them) – data stays authoritative. */
+function menaceDesc(desc) {
+  const m = desc.menace || 0;
+  if (m < 2) return desc;
+  const out = { ...desc };
+  if (!out.horns && desc.plan !== 'blob' && desc.plan !== 'mushroom') out.horns = { count: 2, color: desc.accent ?? DARK, size: 0.7 + m * 0.15 };
+  else if (out.horns) out.horns = { ...out.horns, size: (out.horns.size || 1) * (1 + (m - 1) * 0.12) };
+  if (!out.spikes) out.spikes = { count: 3 + m, color: desc.glow ?? desc.accent ?? 0x333333, size: 0.55 + m * 0.1 };
+  out.claws = true;
+  out.teeth = true;
+  if (m >= 3 && !out.aura) out.aura = desc.glow ?? 0xff1744;
+  return out;
+}
+
+function addShoulderSpikes(body, d, y, x) {
+  const col = d.spikes?.color ?? d.accent ?? DARK;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 2; i++) {
+      const s = mesh(geo('cone', 0.05, 0.2 - i * 0.05, 6), toon(col), side * (x + i * 0.05), y + i * 0.06, -0.02 - i * 0.06);
+      s.rotation.z = -side * (0.9 + i * 0.2);
+      body.add(s);
+    }
+  }
+}
+
+export function buildCreatureModel(rawDesc) {
+  const desc = menaceDesc(rawDesc);
   const root = new THREE.Group();
   const P = { body: null, head: null, legs: [], arms: [], wings: [], eyes: [], mouth: null, tail: null, aura: null };
   switch (desc.plan) {
@@ -542,6 +627,10 @@ export function buildCreatureModel(desc) {
     case 'biped':
     default: buildBiped(desc, root, P); break;
   }
+  const menace = desc.menace || 0;
+  if (menace >= 2 && desc.plan === 'biped' && P.body) addShoulderSpikes(P.body, desc, 0.78, 0.36);
+  // aggressive forward lean grows with menace (cute Sprout stands upright)
+  if (P.body && menace >= 1) P.body.rotation.x = 0.06 * menace;
   P.aura = addAura(root, desc);
   // ground contact shadow blob (cheap, always visible even with shadows off)
   const blob = mesh(geo('circle', 0.5, 20), basic(0x000000, { opacity: 0.22 }), 0, 0.02, 0);

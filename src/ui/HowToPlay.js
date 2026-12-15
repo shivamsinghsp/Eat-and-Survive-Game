@@ -1,4 +1,4 @@
-import { el, clear } from './dom.js';
+import { el, clear, panelHeader } from './dom.js';
 import { t } from '../core/I18n.js';
 
 export class HowToPlay {
@@ -18,7 +18,7 @@ export class HowToPlay {
       ['👑', t('howBoss')],
     ];
     this.node.append(el('div', { class: 'panel howto-panel' },
-      el('h2', { text: t('howToPlay') }),
+      panelHeader(t('howToPlay'), () => this.close(), t('back')),
       el('div', { class: 'howto-list' }, items.map(([i, s]) => el('div', { class: 'howto-item' }, el('span', { class: 'howto-icon', text: i }), el('p', { text: s })))),
       el('div', { class: 'keys' },
         ...[['WASD / ←↑→↓', 'Move'], ['Space', t('ability')], ['Shift', 'Dash'], ['E', t('evolve')], ['Esc', t('pause')]].map(([k, v]) => el('div', { class: 'key-row' }, el('kbd', { text: k }), el('span', { text: v })))),

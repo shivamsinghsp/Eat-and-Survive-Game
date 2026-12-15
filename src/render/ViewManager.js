@@ -37,6 +37,33 @@ function getDangerTexture() {
   return dangerTexture;
 }
 
+/** Cached "Lv N" tag textures (danger = red, neutral = light). */
+const levelTexCache = new Map();
+function getLevelTexture(level, danger) {
+  const key = `${level}|${danger ? 1 : 0}`;
+  if (levelTexCache.has(key) || typeof document === 'undefined') return levelTexCache.get(key) || null;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 48;
+  const g = c.getContext('2d');
+  g.fillStyle = danger ? 'rgba(160,0,30,0.92)' : 'rgba(20,14,44,0.85)';
+  g.beginPath();
+  g.roundRect(4, 4, 120, 40, 18);
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = danger ? '#ff8a9a' : 'rgba(255,255,255,0.6)';
+  g.stroke();
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 26px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(`Lv ${level}`, 64, 26);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  levelTexCache.set(key, tex);
+  return tex;
+}
+
 function arrowMesh(color) {
   const s = new THREE.Shape();
   s.moveTo(0, 0.55);
@@ -176,6 +203,13 @@ export class ViewManager {
       ind.userData.ring = ring;
       v.add(ind);
       v.userData.indicator = ind;
+      if (typeof document !== 'undefined') {
+        const tag = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true }));
+        tag.renderOrder = 21;
+        tag.visible = false;
+        v.add(tag);
+        v.userData.levelTag = tag;
+      }
       const tex = getDangerTexture();
       if (tex) {
         const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
@@ -395,6 +429,23 @@ export class ViewManager {
           ind.userData.ring.material = rel > 0 ? IND_EDIBLE : IND_DANGER;
           const pulse = rel > 0 ? 1 + Math.sin(this.time * 6 + c.id) * 0.07 : 1;
           ind.scale.setScalar(pulse);
+        }
+        const tag = v.userData.levelTag;
+        if (tag) {
+          const near = dx * dx + dz * dz < 900;
+          tag.visible = c.alive && rel <= 0 && c.kind !== 'boss' && near && c.category !== 'tiny';
+          if (tag.visible) {
+            const danger = rel < 0;
+            const key = `${c.level}|${danger}`;
+            if (tag.userData.key !== key) {
+              tag.material.map = getLevelTexture(c.level, danger);
+              tag.material.needsUpdate = true;
+              tag.userData.key = key;
+            }
+            const k = 1 / Math.max(0.3, c.size);
+            tag.scale.set(1.5 * k, 0.56 * k, 1);
+            tag.position.y = 1.25 + 0.35 / Math.max(0.3, c.size) + (danger ? 0.8 * k : 0);
+          }
         }
         const badge = v.userData.badge;
         if (badge) {

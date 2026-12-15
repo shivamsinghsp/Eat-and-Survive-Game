@@ -27,6 +27,7 @@ export class SpawnManager {
     if (s.creatureManager.aliveCount >= s.worldDef.maxCreatures + 6) return null;
     const scale = 0.94 + s.rng() * 0.12;
     const c = new Creature(def, def.category === 'tiny' || def.category === 'small' ? scale : 1);
+    c.applyLevel(this.levelFor(def), s.worldDef.nativeLevel || 1);
     const p = at || this.findSpawnPoint(c.radius);
     if (!p) return null;
     c.position.set(p.x, 0, p.z);
@@ -39,11 +40,38 @@ export class SpawnManager {
     const def = getCreature(t.id);
     if (!def) return null;
     const c = new Creature(def);
+    c.applyLevel(this.levelFor(def), this.session.worldDef.nativeLevel || 1);
     c.position.set(t.x, 0, t.z);
     c.home.set(t.x, 0, t.z);
     c.territoryRadius = t.territoryRadius;
     c.territory = t;
     return this.session.creatureManager.add(c);
+  }
+
+  /**
+   * When the player levels up, living creatures that fell more than `below` levels behind are promoted
+   * to a fresh level around the player (health fraction preserved), so the whole area keeps up.
+   */
+  onPlayerLevelUp() {
+    const s = this.session;
+    const floor = s.player.level - BALANCE.creatureLevels.below;
+    const native = s.worldDef.nativeLevel || 1;
+    for (const c of s.creatureManager.creatures) {
+      if (!c.alive || c.kind === 'boss' || c.level >= floor) continue;
+      const frac = c.healthFraction;
+      c.applyLevel(this.levelFor(c.def), native);
+      c.health = Math.max(1, Math.round(c.maxHealth * frac));
+    }
+  }
+
+  /** Level for a newly spawned creature, relative to the player's current level. */
+  levelFor(def) {
+    const s = this.session;
+    const L = BALANCE.creatureLevels;
+    const p = s.player.level;
+    const r = (a, b) => a + Math.floor(s.rng() * (b - a + 1));
+    if (def.category === 'elite') return Math.min(L.maxLevel, r(p + L.elite[0], p + L.elite[1]));
+    return Math.max(1, Math.min(L.maxLevel, r(p - L.below, p + L.above)));
   }
 
   findSpawnPoint(radius) {

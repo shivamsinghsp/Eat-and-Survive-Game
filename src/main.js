@@ -12,10 +12,40 @@ import { UIManager } from './ui/UIManager.js';
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
 const label = document.getElementById('loading-label');
+const pct = document.getElementById('loading-pct');
+const tip = document.getElementById('loading-tip');
+const uiRoot = document.getElementById('ui');
+const TIPS = [
+  'Green ring = food. Red ring = run!',
+  'Prey get tired after a few seconds of running.',
+  'Evolve at levels 5, 12 and 20.',
+  'Your element is permanent for the whole run.',
+  'Bosses flash a red warning before they strike.',
+  'Creatures level up with you – stay hungry!',
+];
+let tipIndex = Math.floor(Math.random() * TIPS.length);
+if (tip) tip.textContent = TIPS[tipIndex];
+const tipTimer = setInterval(() => {
+  tipIndex = (tipIndex + 1) % TIPS.length;
+  if (tip) tip.textContent = TIPS[tipIndex];
+}, 2200);
+// a slow network shows a friendly hint + reload button instead of an endless spinner
+const slowTimer = setTimeout(() => document.getElementById('loading-slow')?.classList.add('show'), 15000);
 
+let shown = 0;
 function progress(p, text) {
-  if (bar) bar.style.width = `${Math.round(p * 100)}%`;
+  shown = Math.max(shown, p); // never go backwards
+  if (bar) bar.style.width = `${Math.round(shown * 100)}%`;
+  if (pct) pct.textContent = `${Math.round(shown * 100)}%`;
   if (label && text) label.textContent = text;
+}
+
+function finishLoading() {
+  clearInterval(tipTimer);
+  clearTimeout(slowTimer);
+  uiRoot?.classList.remove('booting');
+  loading?.classList.add('done');
+  setTimeout(() => loading?.remove(), 450);
 }
 
 function webglAvailable() {
@@ -39,10 +69,11 @@ async function boot() {
   const game = new Game({ canvas: document.getElementById('game-canvas'), uiRoot: document.getElementById('ui'), onProgress: progress });
   try {
     await game.init();
-    loading?.classList.add('done');
-    setTimeout(() => loading?.remove(), 700);
+    finishLoading();
   } catch (err) {
     console.error(err);
+    clearInterval(tipTimer);
+    clearTimeout(slowTimer);
     loading?.remove();
     UIManager.fatal('The game failed to start.', import.meta.env.DEV ? String(err?.stack || err) : String(err?.message || err));
   }

@@ -111,6 +111,8 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
 * **Dependencies:** `ProgressionSystem`, `CreatureManager`, the spatial grid.
 * **Acceptance:** `tests/eating.test.js` (smaller eaten, larger refused, out-of-range refused, duplicate prevented, XP correct, bosses refused).
 
+**Giants (v1.2):** once your radius reaches 2.0, small props (radius < 1.3) no longer block you. Big rocks, trees, ponds and world walls still do.
+
 **Catchability rules (v1.1):**
 * A creature fleeing from the player runs at most 85% of the player's current speed.
 * Runners tire after 2.5 s (45% speed for 1.6 s).
@@ -178,6 +180,8 @@ Every mechanic below lists **Purpose · Player interaction · Rules · Input · 
   * Evolving changes the **real player entity**: form, stats, size and collider, active ability and passive. It also restores HP, resets cooldowns, plays the transformation VFX and SFX, and records history.
   * Apex forms keep the passive of the stage-2 form they evolved from (`inheritPassive`).
 * **Interaction:** when a milestone is reached, the evolution screen **opens automatically** after a short delay (not during boss fights) and pauses the game. A pulsing **Evolve** button (key E) also stays available. The player selects a card, presses **Evolve**, then confirms in a dialog, so selection is never accidental. **Later** postpones the choice until three levels past the milestone; after that the screen hides the Later button.
+* **Element lock (v1.2):** the element chosen at level 5 is permanent for the run. Later evolution screens show only that element's forms; the other elements' forms are listed as locked.
+* **Look:** forms grow visibly more dangerous with each stage (menace 0–3): slit eyes and angry brows, then snarling fangs, broader shoulders, claws, spikes and horns, then glowing eyes, a crown and an aura.
 * **Edge cases:**
   * Starting a later world (start level 7, 12 or 16) opens the screen right away, once per missed milestone.
   * Postponing never blocks levelling.
@@ -221,6 +225,17 @@ flowchart TD
 | Void Sovereign | Eclipse (blink, 1.5 s invuln, AoE) | Void Hunger + inherited passive | Apex shadow |
 
 Every form has a unique procedural model and colour scheme, stats, an active ability, a passive (all except Sprout), a description, a transformation colour and an evolution-history entry.
+
+## 16a. Creature levels (v1.2)
+* **Spawn level:** each creature spawns at a level between *player level − 3* and *player level + 5*. Elites spawn at +2..+6. Bosses spawn at max(arena requirement, player + 2).
+* **Stat scaling** is relative to the world's `nativeLevel` (Forest 3, Desert 9, Ice 14, Dragon 18):
+  * health and attack ±9% per level;
+  * defense ±5% per level;
+  * XP ±4% per level;
+  * the multiplier is clamped to 0.6–2.8×.
+* **Keeping up:** when you level up, living creatures more than 3 levels behind are promoted. Travelling to a new world spawns everything around your arriving level.
+* **Display:** creatures you can't eat show a "Lv N" tag; the boss bar shows the boss's level.
+* Size (and therefore edibility) is set by species and world, so the green and red rings stay reliable.
 
 ## 16. Creature ecosystem
 

@@ -6,7 +6,7 @@
 | Tiny | prey / forager | Tiny Bug, Forest Beetle, Little Mouse, Mushroom Creature, Sand Beetle, Snow Bug, Ember Bug | Wander, flee from anything that can eat them, foragers seek food |
 | Small | prey / forager | Forest Rabbit, Green Slime, Small Dino, Little Bird, Jerboa, Frost Hare, Lava Slime | Same, plus they are hunted by predators |
 | Neutral | neutral | Forest Turtle, Friendly Mushroom Monster, Small Golem, Desert Tortoise, Yeti Cub, Lava Golem | Wander; when attacked, chase and fight back for 7 s; flee below 25% HP; flee from a player that can eat them |
-| Predator | predator | Wild Fang, Forest Hunter, Dune Raptor, Venom Scorpion, Rock Monster, Frost Wolf, Hellhound, Young Drake | Hunt smaller creatures and similar-sized players (`size ≥ player × 0.85`); pounce or charge; give up after 6 s; retreat and recover when hurt; flee from bigger players |
+| Predator (menace 1: angry slit eyes, fangs) | predator | Wild Fang, Forest Hunter, Dune Raptor, Venom Scorpion, Rock Monster, Frost Wolf, Hellhound, Young Drake | Hunt smaller creatures and similar-sized players (`size ≥ player × 0.85`); pounce or charge; give up after 6 s; retreat and recover when hurt; flee from bigger players |
 | Elite | elite | Alpha Wolf, Giant Venom Monster, Ancient Guardian, Lava Wyrm | Guard a territory; hunt intruders inside 1.3× radius; return home (healing) beyond 2.2× radius |
 | Boss | boss | Forest Guardian, Desert Colossus, Ice Titan, Lava Dragon | Separate `BossController` (§7) |
 
@@ -101,6 +101,7 @@ Speed is multiplied by status slow, and stun sets it to 0.
   * after the final boss, the Victory screen.
 
 ## 8. Spawn management
+* **Levels (v1.2):** spawn level is player level −3..+5 (elites +2..+6, bosses ≥ player +2). Stats and XP scale from the world's native level. Creatures left more than 3 levels behind are promoted on every player level-up.
 * Population comes from the world's `spawnTable`: 36–52 creatures per world, plus elites at fixed territory anchors.
 * **Spawn point:** random, free of obstacles, outside hazards and the arena, and at least 14 units + player radius from the player.
 * Small and tiny creatures vary ±6% in size.

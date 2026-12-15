@@ -7,7 +7,7 @@ npm run build && npm run smoke  # Browser smoke test (headless Chromium, product
 node scripts/balance-sim.mjs forest 45 2   # Balance simulation (bot plays the real game)
 ```
 
-## 2. Automated test inventory (Vitest — 77 tests in 8 files)
+## 2. Automated test inventory (Vitest — 88 tests in 11 files)
 | File | Tests | Covers |
 |---|---|---|
 | `tests/eating.test.js` | 9 | size ratio rule; smaller creature eaten with correct XP; larger refused; out of range refused; duplicate prevention (XP once); bosses inedible; automatic eating in the update loop; combat kills award XP once; AI predator eats AI prey without awarding player XP |
@@ -16,7 +16,10 @@ node scripts/balance-sim.mjs forest 45 2   # Balance simulation (bot plays the r
 | `tests/ai.test.js` | 13 | StateMachine enter/exit/time; prey detects a threat and flees (distance increases); predators pick valid prey; chase timeout → RECOVER; chase abandoned when the player outgrows the predator; predators damage the player; dead creatures removed and event emitted; elites return to territory; 30 s populated simulation stays in bounds; deterministic fixed-step behaviour; catchability (flee speed below the player's, stamina, chase-and-catch) |
 | `tests/save.test.js` | 9 | default save; round-trip persistence; corrupted JSON → backup + defaults; field sanitisation (tampering); impossible evolution chains rejected; v1 → v2 migration; localStorage unavailable → memory fallback; reset keeps settings; default save is a fixed point of the sanitiser |
 | `tests/lifecycle.test.js` | 10 | menu → playing (+ platform gameplayStart); locked worlds refused; pause freezes the simulation and resume restores it (+ gameplayStop/Start); death → DEAD + summary + save; restart resets run state while keeping lifetime unlocks; evolution pauses and applies; Continue after reload; later-world start offers chained evolutions; boss defeat unlocks the next world + portal carries the run; revive once per run |
-| `tests/combat.test.js` | 14 | defense mitigation; melee damage once per invulnerability window; regen delay; burn DoT and expiry; player bite and aggro; single death event; lava hazard damage; Fire Burst and Poison Spikes (damage, status, cooldown, recovery); Shadow Dash (movement, damage reduction, contact damage); ability lock rules; ability data fields; solid bodies (no walking through big creatures; edible ones still eaten) |
+| `tests/combat.test.js` | 15 | defense mitigation; melee damage once per invulnerability window; regen delay; burn DoT and expiry; player bite and aggro; single death event; lava hazard damage; Fire Burst and Poison Spikes (damage, status, cooldown, recovery); Shadow Dash (movement, damage reduction, contact damage); ability lock rules; ability data fields; solid bodies (no walking through big creatures; edible ones still eaten) |
+| `tests/levels.test.js` | 7 | level range around the player (−3..+5), stat/XP scaling and clamping, populated world and elite levels, travel to a new world, levelled XP when eating, boss levels, promotion on level-up |
+| `tests/platform.test.js` | 2 | SDK loads only on CrazyGames domains/iframes or with `?sdk` |
+| `tests/physics.test.js` | 1 | real Rapier: player blocked by obstacles; giants trample small props but not big ones |
 | `tests/data.test.js` | 8 | required creature fields; no broken model references; spawn tables match world availability; world unlock chain; Sprout has enough starter prey; deterministic in-bounds layouts with a clear spawn; unique mission and achievement ids; translation key parity |
 
 ## 3. Browser smoke test (`scripts/smoke-test.mjs`)
@@ -43,15 +46,17 @@ Added in 1.1.0 (9 more checks, 25 total):
 * Settings is scrollable at 700×380 and its Back button can be reached;
 * on a 390×700 touch phone, menu touch-moves are not prevented and no ancestor has `touch-action: none`.
 
+Added in 1.2.0: no stray "null" text (desktop + phone), creatures stay within 3 levels of the player, and on phones notifications/minimap/HUD card never overlap. Device audit: Pixel 7 412×915, 390×700, 360×740 and desktop 1280×720.
+
 It also saves 12 screenshots (menu, worlds, gameplay, evolution, ability, pause, boss, death, each world, collection, settings, mobile).
 
 ## 4. Results (executed 2026-12-15, Node 22.23.5, Chromium from Playwright)
 | Suite | Executed | Passed | Failed |
 |---|---|---|---|
-| Vitest | 77 | 77 | 0 |
-| Browser smoke | 25 | 25 | 0 |
+| Vitest | 88 | 88 | 0 |
+| Browser smoke | 29 | 29 | 0 |
 | Production build (`vite build`) | ✓ | ✓ | — |
-| Balance sim (forest → dragon, seeds 1–3, 40 sim-min, v1.1) | 3 | **3 full clears** (19.8, 13.6 and 18.4 sim-min, including deaths); level 5 at 1.1–1.5 min; level 12 at 5.0–6.0 min | — |
+| Balance sim (forest → dragon, seeds 1–3, 40 sim-min, v1.2) | 3 | **3 full clears** (12.1, 15.0 and 16.2 sim-min); level 5 at 1.1–1.4 min; level 12 at 4.0–5.2 min | — |
 
 Failures found and fixed during QA (see `CHANGELOG.md`):
 * evolution-screen toasts overlapping;

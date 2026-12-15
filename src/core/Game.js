@@ -22,7 +22,7 @@ import { AudioManager } from '../audio/AudioManager.js';
 import { SaveManager } from '../save/SaveManager.js';
 import { LocalSave } from '../save/LocalSave.js';
 import { CloudSave } from '../save/CloudSave.js';
-import { CrazyGamesAdapter } from '../platform/CrazyGamesAdapter.js';
+import { CrazyGamesAdapter, isCrazyGamesHost } from '../platform/CrazyGamesAdapter.js';
 import { AdsManager } from '../platform/AdsManager.js';
 import { bindPlatformEvents } from '../platform/PlatformEvents.js';
 import { GameState } from '../utils/Constants.js';
@@ -45,13 +45,15 @@ export class Game {
 
   async init() {
     const params = new URLSearchParams(location.search);
-    this.onProgress(0.05, 'Platform');
+    this.onProgress(0.08, 'Starting engine');
     this.audio = new AudioManager();
-    this.platform = new CrazyGamesAdapter({ enabled: !params.has('nosdk') && import.meta.env?.VITE_DISABLE_SDK !== 'true', onMuteChange: (m) => this.audio.setPlatformMuted(m) });
+    const sdkWanted = isCrazyGamesHost() && import.meta.env?.VITE_DISABLE_SDK !== 'true';
+    this.platform = new CrazyGamesAdapter({ enabled: sdkWanted, onMuteChange: (m) => this.audio.setPlatformMuted(m) });
     this.physics = new PhysicsWorld();
-    const [sdkOk] = await Promise.all([this.platform.init(), this.physics.init()]);
+    const physicsP = this.physics.init().then((r) => (this.onProgress(0.3, 'Physics ready'), r));
+    const [sdkOk] = await Promise.all([this.platform.init(), physicsP]);
     this.platform.loadingStart();
-    this.onProgress(0.35, 'Save data');
+    this.onProgress(0.38, 'Loading save');
 
     this.save = new SaveManager({ local: new LocalSave(), cloud: sdkOk ? new CloudSave(this.platform) : null });
     const status = this.save.load();
@@ -61,7 +63,7 @@ export class Game {
     this.audio.setVolumes(st.musicVolume, st.sfxVolume);
     this.audio.setMuted(!!this.meta.settings.muted);
 
-    this.onProgress(0.5, 'Graphics');
+    this.onProgress(0.5, 'Building graphics');
     this.quality = resolveQuality(st.quality);
     this.renderer = new Renderer(this.canvas, this.quality);
     this.rig = new CameraRig(this.renderer.width / this.renderer.height);
@@ -84,7 +86,7 @@ export class Game {
     };
     this.renderer.resize();
 
-    this.onProgress(0.7, 'Game');
+    this.onProgress(0.7, 'Waking up the monsters');
     this.gm = new GameManager({ bus: this.bus, save: this.save, physics: this.physics, platform: this.platform });
     this.ads = new AdsManager(this.platform, {
       pause: () => this.gm.state === GameState.PLAYING && this.gm.pause(),
@@ -97,16 +99,22 @@ export class Game {
     this._bindPresentation();
     this._bindLifecycle();
 
-    this.onProgress(0.9, 'World');
+    this.onProgress(0.85, 'Growing the forest');
     this.sceneManager.loadMenu();
     this.loop = new GameLoop({ update: (dt) => this.update(dt), render: (dt) => this.render(dt) });
     this.loop.start();
     this.gm.setState(GameState.MENU);
     this.ui.onState(GameState.MENU);
     this.platform.loadingStop();
+    // wait for the UI fonts and two rendered frames so the menu appears fully formed (no flash of half-drawn UI)
+    await Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     this.onProgress(1, 'Ready');
     this.audio.playMusic(getWorldMusic('forest'));
-    if (params.has('debug')) window.__game = this;
+    if (params.has('debug')) {
+      window.__game = this;
+      window.__data = { CREATURES, FORMS };
+    }
     if (params.has('cover')) this.uiRoot.classList.add('cover-mode'); // marketing captures: logo only
     window.__gameReady = true;
   }

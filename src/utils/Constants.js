@@ -1,5 +1,5 @@
 export const GAME_TITLE = 'Monster Evolution – Eat to Survive';
-export const GAME_VERSION = '1.1.0';
+export const GAME_VERSION = '1.2.0';
 export const FIXED_DT = 1 / 60;
 export const MAX_STEPS_PER_FRAME = 5;
 export const SAVE_KEY = 'monster-evolution-save';

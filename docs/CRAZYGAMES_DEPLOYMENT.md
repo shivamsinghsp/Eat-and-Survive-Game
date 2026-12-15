@@ -37,7 +37,7 @@ happytime()              // boss defeated, apex evolution, victory
 ad.requestAd('rewarded' | 'midgame', { adStarted, adFinished, adError })
 data.getItem / setItem   // CloudSave, only when environment === 'crazygames'
 ```
-* To disable the SDK: open the game with `?nosdk`, or build with `VITE_DISABLE_SDK=true`.
+* **The SDK only loads on CrazyGames** (game served from a `crazygames.*` domain, or embedded with a CrazyGames referrer/ancestor). Everywhere else (Vercel, localhost) it is skipped, so loading is instant. Force it with `?sdk`; disable it with `?nosdk` or by building with `VITE_DISABLE_SDK=true`.
 * `SDK.environment` is `local` on localhost, which gives simulated ads, and `crazygames` on the platform.
 * **QA tool:** CrazyGames provides a preview/QA environment for uploaded builds *(verify name and location)*. Test there: ads flow, mute setting, gameplay start/stop events.
 

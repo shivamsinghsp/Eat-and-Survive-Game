@@ -68,6 +68,8 @@ export class BossController {
     const s = this.session;
     const a = s.layout.arena;
     const b = new Boss(this.def);
+    const req = this.requiredLevel;
+    b.applyLevel(Math.max(req, s.player.level + BALANCE.creatureLevels.bossAbove), req);
     b.position.set(a.x, 0, a.z);
     b.home.set(a.x, 0, a.z);
     b.awake = true;

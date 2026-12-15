@@ -2,7 +2,7 @@
 
 **Current phase:** Phases 0–10 complete. Phase 11 (real-device QA and CrazyGames verification) is pending and needs resources outside the dev sandbox.
 **Last updated:** 2026-12-15
-**Version:** 1.1.0
+**Version:** 1.2.0
 
 ## Completed
 - [x] Workspace inspection. The game was first scaffolded inside the RapSora site repo, then moved to this repository at the user's request.
@@ -25,6 +25,14 @@
 - [x] Faster evolution (lower XP curve, auto-opening evolution screen).
 - [x] Clarity: solid rings, danger badges, guide arrows, evolution hint, legend, coach tips.
 - [x] Solid bodies: the player no longer clips into big creatures or bosses.
+
+## 1.2.0 playtest round 2 (done)
+- [x] Creature levels follow the player (−3..+5), with promotion on level-up and level tags.
+- [x] Cute → dangerous evolution looks; menacing predators, elites and bosses.
+- [x] Element lock shown on the evolution screen; element icon in the HUD.
+- [x] Uncongested phone layout, notifications lane, sticky Back buttons, single-container scrolling.
+- [x] Loader with real progress, tips, clean fade; SDK only on CrazyGames.
+- [x] Giants trample small props (Apex no longer gets wedged).
 
 ## Pending
 - [ ] Verify the CrazyGames requirements against the live docs (KI-001). The docs host was blocked in the sandbox.

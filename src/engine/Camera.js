@@ -64,8 +64,11 @@ export class CameraRig {
   /** Slow cinematic orbit used behind the main menu. */
   orbit(dt, cx = 0, cz = 0) {
     this.menuOrbit += dt * 0.08;
-    const r = 11;
-    this.camera.position.set(cx + Math.sin(this.menuOrbit) * r, 5.5, cz + Math.cos(this.menuOrbit) * r);
-    this.camera.lookAt(cx, 1.0, cz);
+    // tall phone screens: pull back and aim higher so the monster line-up sits in the lower third,
+    // clear of the logo and menu buttons
+    const portrait = this.camera.aspect < 0.8;
+    const r = portrait ? 15 : 11;
+    this.camera.position.set(cx + Math.sin(this.menuOrbit) * r, portrait ? 4.2 : 5.5, cz + Math.cos(this.menuOrbit) * r);
+    this.camera.lookAt(cx, portrait ? 4.6 : 1.0, cz);
   }
 }

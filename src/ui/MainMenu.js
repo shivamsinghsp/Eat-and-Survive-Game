@@ -1,4 +1,4 @@
-import { el, clear, hex } from './dom.js';
+import { el, clear, hex, panelHeader } from './dom.js';
 import { t } from '../core/I18n.js';
 import { WORLDS, WORLD_ORDER } from '../data/worlds.js';
 import { getCreature } from '../data/creatures.js';
@@ -45,7 +45,7 @@ export class MainMenu {
     const p = this.worldPanel;
     clear(p);
     p.classList.remove('hidden');
-    p.append(el('h2', { text: t('selectWorld') }));
+    p.append(panelHeader(t('selectWorld'), () => p.classList.add('hidden'), t('back')));
     const grid = el('div', { class: 'world-grid' });
     for (const id of WORLD_ORDER) {
       const w = WORLDS[id];

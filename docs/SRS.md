@@ -120,6 +120,12 @@ Casual players aged 10 and up. No reading of instructions is required: controls 
 | FR-067 | Edible and dangerous creatures shall be clearly marked, and guide arrows shall point to the nearest food and threat. | S |
 | FR-068 | The evolution screen shall open automatically when a milestone is reached (outside boss fights). | S |
 | FR-069 | The player shall not pass through creatures that are too big to eat. | T |
+| FR-070 | Creature levels shall follow the player (−3..+5; elites +2..+6; bosses ≥ +2), with stats and XP scaled; creatures falling more than 3 levels behind shall be promoted. | T (`levels.test`), S |
+| FR-071 | The chosen element shall be permanent for the run; other elements' forms shall be shown as locked. | I, S (screenshot) |
+| FR-072 | Evolved forms and dangerous creatures shall look progressively more menacing (menace 0–3). | M (screenshot review) |
+| FR-073 | How to Play, Collection, Settings and World Select shall provide a visible Back button while scrolled. | S, M |
+| FR-074 | Notifications shall not overlap the HUD, minimap or boss bar on phones. | S |
+| FR-075 | The loading screen shall show real progress and only finish once fonts and the first frame are ready; the SDK shall load only on CrazyGames. | T (`platform.test`), S |
 
 ## 7. Non-functional requirements
 | ID | Requirement | Verification |

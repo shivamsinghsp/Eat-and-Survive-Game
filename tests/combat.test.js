@@ -146,3 +146,18 @@ describe('Solid bodies', () => {
     expect(bug.consumed).toBe(true);
   });
 });
+
+describe('Giants trample small props', () => {
+  it('a huge player walks through a small rock but not a big one', () => {
+    const { session } = makeSession();
+    const p = session.player;
+    p.setSize(4.6); // radius 2.3 ≥ trample threshold
+    session.obstacles.add(0, 4, 0.8); // small rock
+    p.position.set(0, 0, 0);
+    for (let i = 0; i < 90; i++) session.update(1 / 60, { x: 0, z: 1 });
+    expect(p.position.z).toBeGreaterThan(6);
+    session.obstacles.add(0, 14, 2.5); // big rock
+    for (let i = 0; i < 180; i++) session.update(1 / 60, { x: 0, z: 1 });
+    expect(p.position.z).toBeLessThan(14 - 2.5);
+  });
+});

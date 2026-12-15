@@ -20,6 +20,10 @@ export const BALANCE = Object.freeze({
     perLevel: 0.06, // size multiplier gained per level
     radiusPerSize: 0.5, // world-unit collision radius per size rating
     maxSize: 5.5, // hard cap on player size rating (protects camera + collision)
+    // Giants trample small props: once the player's radius reaches tramplePlayerRadius, colliders smaller
+    // than trampleObstacleRadius stop blocking them (big rocks, trees, ponds and walls still do).
+    tramplePlayerRadius: 2.0,
+    trampleObstacleRadius: 1.3,
     smoothing: 4, // visual scale interpolation rate
   }),
 
@@ -66,6 +70,24 @@ export const BALANCE = Object.freeze({
     wanderJitter: 1.6,
     animationCullDistance: 70,
     predatorGrowthPerMeal: 0.0, // keep ecosystem stable
+  }),
+
+  /**
+   * Creature levels follow the player: a creature spawns at a level between (player − below) and
+   * (player + above). Stats scale from the species' native level (the world's nativeLevel; bosses use
+   * their arena requirement), so a world you return to (or travel to over-levelled) stays challenging.
+   */
+  creatureLevels: Object.freeze({
+    below: 3,
+    above: 5,
+    elite: [2, 6], // elites: player + 2..6
+    bossAbove: 2, // bosses: max(requiredLevel, player + 2)
+    statPerLevel: 0.09, // health & attack per level above/below native
+    defensePerLevel: 0.05,
+    xpPerLevel: 0.04,
+    minMul: 0.6,
+    maxMul: 2.8,
+    maxLevel: 30,
   }),
 
   spawn: Object.freeze({

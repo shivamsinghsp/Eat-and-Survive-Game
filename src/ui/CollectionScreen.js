@@ -1,4 +1,4 @@
-import { el, clear, ELEMENT_COLORS } from './dom.js';
+import { el, clear, ELEMENT_COLORS, panelHeader } from './dom.js';
 import { t } from '../core/I18n.js';
 import { CREATURES } from '../data/creatures.js';
 import { FORMS } from '../data/evolutions.js';
@@ -25,8 +25,8 @@ export class CollectionScreen {
     else if (tab === 'evolutions') this._evolutions(body);
     else this._achievements(body);
     this.node.append(el('div', { class: 'panel collection-panel' },
-      el('div', { class: 'panel-head' }, el('h2', { text: t('collection') }), el('button', { class: 'btn btn-ghost btn-small', onclick: () => this.close() }, `✕`)),
-      tabs, body));
+      el('div', { class: 'sticky-top' }, panelHeader(t('collection'), () => this.close(), t('back')), tabs),
+      body));
     this.node.classList.add('visible');
   }
   _portrait(id, model, known) {

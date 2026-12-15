@@ -4,6 +4,15 @@
  * creatures use the lightweight ObstacleMap solver (see CollisionManager.js) for performance.
  * If Rapier fails to initialise, `ready` stays false and the game falls back to ObstacleMap.
  */
+import { BALANCE } from '../data/balance.js';
+
+const SMALL_OBSTACLE_RADIUS = BALANCE.growth.trampleObstacleRadius;
+const GROUP_BIG = (0x0001 << 16) | 0xffff;
+const GROUP_SMALL = (0x0002 << 16) | 0xffff;
+// query filters (memberships the player's movement should collide with)
+const FILTER_ALL = (0xffff << 16) | 0xffff;
+const FILTER_BIG_ONLY = (0xffff << 16) | 0x0001;
+
 export class PhysicsWorld {
   constructor() {
     this.RAPIER = null;
@@ -39,7 +48,9 @@ export class PhysicsWorld {
     const R = this.RAPIER;
     this.world = new R.World({ x: 0, y: -9.81, z: 0 });
     for (const c of colliders) {
-      this.world.createCollider(R.ColliderDesc.cylinder(2, c.r).setTranslation(c.x, 2, c.z));
+      // collision groups: bit 1 = big obstacle, bit 2 = small (tramplable) obstacle; all collide with everything
+      const group = c.r < SMALL_OBSTACLE_RADIUS ? GROUP_SMALL : GROUP_BIG;
+      this.world.createCollider(R.ColliderDesc.cylinder(2, c.r).setTranslation(c.x, 2, c.z).setCollisionGroups(group));
     }
     const t = 2;
     const L = halfSize + t;
@@ -76,7 +87,8 @@ export class PhysicsWorld {
   /** Move the player by (dx, dz) with collision sliding. Returns corrected position {x, z}. */
   movePlayer(dx, dz) {
     const cur = this.playerBody.translation();
-    this.controller.computeColliderMovement(this.playerCollider, { x: dx, y: 0, z: dz });
+    const trample = this.radius >= BALANCE.growth.tramplePlayerRadius;
+    this.controller.computeColliderMovement(this.playerCollider, { x: dx, y: 0, z: dz }, undefined, trample ? FILTER_BIG_ONLY : FILTER_ALL);
     const m = this.controller.computedMovement();
     const nx = cur.x + m.x;
     const nz = cur.z + m.z;

@@ -12,6 +12,23 @@
  */
 export const SDK_URL = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
 
+/**
+ * True when the page runs on CrazyGames (their game iframes are served from crazygames domains) or when
+ * forced with ?sdk. Elsewhere (Vercel, itch, localhost) the SDK is skipped entirely so loading is instant.
+ */
+export function isCrazyGamesHost(loc = globalThis.location, doc = globalThis.document) {
+  try {
+    if (!loc) return false;
+    const q = new URLSearchParams(loc.search);
+    if (q.has('sdk')) return true;
+    if (q.has('nosdk')) return false;
+    const hosts = [loc.hostname, doc?.referrer ? new URL(doc.referrer).hostname : '', ...(loc.ancestorOrigins ? [...loc.ancestorOrigins].map((o) => new URL(o).hostname) : [])];
+    return hosts.some((h) => /(^|\.)crazygames\.[a-z.]+$/i.test(h || ''));
+  } catch {
+    return false;
+  }
+}
+
 export class CrazyGamesAdapter {
   constructor({ enabled = true, timeoutMs = 4000, onMuteChange = null } = {}) {
     this.enabled = enabled;

@@ -103,3 +103,36 @@
 .cover-mode .menu-left { align-items: center; text-align: center; margin-top: 5vh; width: auto; }
 .cover-mode .logo { text-align: center; }
 .cover-mode .logo-main { transform-origin: center; }
+
+/* v1.2 evolution screen: path badge, locked elements, sticky footer, compact mobile cards */
+.evo-path { font-weight: 900; font-size: 14px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--el); color: #fff; background: color-mix(in srgb, var(--el) 30%, transparent); }
+.evo-path.neutral { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.08); font-weight: 800; color: var(--muted); }
+.evo-locked { width: min(920px, 100%); text-align: center; opacity: .85; }
+.evo-locked-title { font-size: 12px; font-weight: 900; letter-spacing: .5px; color: var(--muted); margin-bottom: 6px; }
+.evo-locked-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.evo-locked-card { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px dashed color-mix(in srgb, var(--el) 60%, transparent); font-size: 12px; font-weight: 800; color: var(--muted); filter: grayscale(.6); }
+.evo-locked-card img { width: 34px; height: 34px; object-fit: contain; }
+.evo-footer { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: center; padding: 10px 12px calc(10px + var(--safe-bottom)); width: 100%;
+  background: linear-gradient(180deg, rgba(20,10,46,0), rgba(20,10,46,.96) 35%); z-index: 2; }
+@media (max-width: 640px) {
+  .evolution-screen { gap: 10px; padding: 10px 10px 0; }
+  .evo-title { font-size: 26px; margin: 0; }
+  .evo-current .portrait { width: 40px; height: 40px; }
+  .evo-cards { flex-direction: column; gap: 10px; width: 100%; }
+  .evo-card-big, .evo-card-big.apex { width: 100%; display: grid; grid-template-columns: 96px 1fr; column-gap: 12px; padding: 10px; align-items: start; }
+  .evo-card-big .evo-art { grid-row: 1 / span 3; height: 96px; }
+  .evo-card-big .evo-art img { height: 96px; }
+  .evo-card-big .evo-name { font-size: 20px; margin-top: 0; }
+  .evo-card-big .stats, .evo-card-big .evo-ability { grid-column: 1 / -1; }
+  .evo-card-big .stats { grid-template-columns: 1fr 1fr; column-gap: 10px; margin: 8px 0 4px; }
+  .evo-card-big .stat { grid-template-columns: 58px 1fr 56px; font-size: 10.5px; }
+  .evo-card-big .stat-val { font-size: 10px; }
+  .evo-card-big .stat-val { overflow: hidden; white-space: nowrap; }
+  .evo-card-big .evo-ability { font-size: 11.5px; padding: 6px 8px; }
+  .evo-footer .btn-xl { flex: 1; }
+}
+@media (max-width: 640px) {
+  .evo-card-big .stat { grid-template-columns: auto 1fr; gap: 4px; font-size: 11.5px; }
+  .evo-card-big .stat-bar { display: none; }
+  .evo-card-big .stat-val { font-size: 11.5px; text-align: right; }
+}

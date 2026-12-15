@@ -69,6 +69,8 @@ try {
   await page.evaluate(() => window.__game.gm.session.progression.addXp(800));
   await page.waitForTimeout(1600);
   check('evolution screen opens automatically at level 5', await page.isVisible('.evolution-screen.visible'));
+  const nullText = async () => page.evaluate(() => /(^|\s)null(\s|$)/.test(document.getElementById('ui').innerText));
+  check('no stray "null" text in the UI (evolution + banners)', !(await nullText()));
   await page.screenshot({ path: `${out}/04-evolution.png` });
   await page.click('.evo-card-big >> nth=0');
   await page.click('.evolution-screen .btn-primary');
@@ -109,6 +111,15 @@ try {
   await page.click('.death-panel .btn-primary');
   await page.waitForTimeout(1200);
   check('restart', (await page.evaluate(() => window.__game.gm.session.player.level)) === 1);
+  // creatures level with the player and HUD/notifications never overlap on desktop
+  const lvl = await page.evaluate(() => {
+    const s = window.__game.gm.session;
+    s.progression.addXp(3000);
+    const p = s.player.level;
+    const bad = s.creatures.filter((c) => c.alive && c.kind !== 'boss' && c.level < p - 3).length;
+    return { p, bad };
+  });
+  check('creatures keep within 3 levels of the player', lvl.bad === 0, JSON.stringify(lvl));
   // other worlds render
   for (const w of ['desert', 'ice', 'dragon']) {
     await page.evaluate((id) => {
@@ -199,6 +210,18 @@ try {
   await mp.waitForTimeout(1500);
   const box = await mp.locator('#joy-zone').boundingBox();
   check('touch joystick present', !!box);
+  await mp.evaluate(() => window.__game.gm.session.progression.addXp(260));
+  await mp.waitForTimeout(700);
+  const overlap = await mp.evaluate(() => {
+    const r = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+    const hit = (a, b) => a && b && a.width && b.width && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+    const card = r('.hud-id');
+    const toast = r('.toast');
+    const map = r('.minimap');
+    return { toastVsCard: hit(toast, card), mapVsCard: hit(map, card), toastVsMap: hit(toast, map), nullText: /(^|\s)null(\s|$)/.test(document.getElementById('ui').innerText) };
+  });
+  check('mobile HUD: notifications/minimap do not overlap the HUD card', !overlap.toastVsCard && !overlap.mapVsCard && !overlap.toastVsMap, JSON.stringify(overlap));
+  check('mobile: no stray "null" text', !overlap.nullText);
   await mp.screenshot({ path: `${out}/12-mobile.png` });
 } catch (e) {
   check('smoke run', false, String(e));

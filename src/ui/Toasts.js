@@ -9,7 +9,8 @@ export class Toasts {
     this.bannerTimer = null;
   }
   show(text, { icon = '', kind = 'info', ms = 2600 } = {}) {
-    if (this.box.children.length > 4) this.box.firstChild.remove();
+    const max = window.innerWidth <= 640 ? 2 : 4;
+    while (this.box.children.length >= max) this.box.firstChild.remove();
     const t = el('div', { class: `toast toast-${kind}` }, icon ? el('span', { class: 'toast-icon', text: icon }) : null, el('span', { text }));
     this.box.appendChild(t);
     requestAnimationFrame(() => t.classList.add('in'));
@@ -20,7 +21,8 @@ export class Toasts {
   }
   big(title, sub = '', color = '#fff', ms = 2200) {
     this.banner.innerHTML = '';
-    this.banner.append(el('div', { class: 'banner-title', text: title, style: { color } }), sub ? el('div', { class: 'banner-sub', text: sub }) : null);
+    this.banner.append(el('div', { class: 'banner-title', text: title, style: { color } }));
+    if (sub) this.banner.append(el('div', { class: 'banner-sub', text: sub })); // never append null (renders the text "null")
     this.banner.classList.remove('in');
     void this.banner.offsetWidth;
     this.banner.classList.add('in');

@@ -4,6 +4,7 @@
 export const WORLDS = Object.freeze({
   forest: {
     id: 'forest',
+    nativeLevel: 3, // level the creature stats in this file are tuned for
     name: 'Green Forest',
     order: 1,
     difficulty: 'Beginner',
@@ -56,6 +57,7 @@ export const WORLDS = Object.freeze({
 
   desert: {
     id: 'desert',
+    nativeLevel: 9, // level the creature stats in this file are tuned for
     name: 'Burning Desert',
     order: 2,
     difficulty: 'Intermediate',
@@ -108,6 +110,7 @@ export const WORLDS = Object.freeze({
 
   ice: {
     id: 'ice',
+    nativeLevel: 14, // level the creature stats in this file are tuned for
     name: 'Frozen Kingdom',
     order: 3,
     difficulty: 'Advanced',
@@ -158,6 +161,7 @@ export const WORLDS = Object.freeze({
 
   dragon: {
     id: 'dragon',
+    nativeLevel: 18, // level the creature stats in this file are tuned for
     name: "Dragon's Land",
     order: 4,
     difficulty: 'Expert',

@@ -17,6 +17,14 @@ export function el(tag, attrs = {}, ...children) {
   return e;
 }
 
+/** Sticky panel header: ← Back button + title (+ optional extra node). Always reachable while scrolling. */
+export function panelHeader(title, onBack, backLabel = 'Back', extra = null) {
+  return el('div', { class: 'panel-head sticky' },
+    el('button', { class: 'btn btn-ghost btn-small back-btn', 'aria-label': backLabel, onclick: onBack }, `← ${backLabel}`),
+    el('h2', { text: title }),
+    extra || el('span', { class: 'head-spacer' }));
+}
+
 export function clear(node) {
   while (node.firstChild) node.removeChild(node.firstChild);
   return node;

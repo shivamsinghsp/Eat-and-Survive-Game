@@ -1,4 +1,4 @@
-import { el, clear } from './dom.js';
+import { el, clear, panelHeader } from './dom.js';
 import { t } from '../core/I18n.js';
 
 /** Settings: music/sfx volume, graphics quality, sensitivity, language, FPS, reset progress. */
@@ -33,7 +33,7 @@ export class SettingsScreen {
     const fps = el('input', { type: 'checkbox', checked: s.showFps });
     fps.addEventListener('change', () => g.applySettings({ showFps: fps.checked }));
     this.node.append(el('div', { class: 'panel settings-panel' },
-      el('h2', { text: t('settings') }),
+      panelHeader(t('settings'), () => this.close(), t('back')),
       slider('musicVolume', t('musicVolume'), 0, 1, 0.05),
       slider('sfxVolume', t('sfxVolume'), 0, 1, 0.05),
       select('quality', t('quality'), [['auto', t('auto')], ['low', t('low')], ['medium', t('medium')], ['high', t('high')]]),

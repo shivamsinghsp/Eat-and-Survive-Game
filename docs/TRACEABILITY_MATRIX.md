@@ -44,3 +44,9 @@
 | FR-067 | `ViewManager` (indicator rings, danger badge, `_updateGuides`), `GameHUD` (legend, coach) | smoke: arrow/rings/coach checks |
 | FR-068 | `Game._bindPresentation` (EVOLUTION_AVAILABLE → `openEvolution`) | smoke: "evolution screen opens automatically" |
 | FR-069 | `GameSession._resolveBodies` | `combat.test` Solid bodies suite |
+| FR-070 | `Creature.applyLevel`, `SpawnManager.levelFor/onPlayerLevelUp`, `BossController.awaken`, `ViewManager` level tags | `levels.test.js`; smoke "creatures keep within 3 levels" |
+| FR-071 | `EvolutionScreen` (path badge + locked forms), `GameHUD` element icon | smoke evolution flow; screenshots |
+| FR-072 | `CreatureFactory` (`menaceDesc`, `addMenaceEye`, snarl mouth, shoulders), `data/*` menace | portrait line-up review |
+| FR-073 | `ui/dom.panelHeader`, HowToPlay/Collection/Settings/MainMenu | smoke settings/collection; screenshots |
+| FR-074 | `styles/hud.css`, `styles/responsive.css` (toasts lane, phone HUD) | smoke "mobile HUD: notifications/minimap do not overlap" |
+| FR-075 | `main.js` loader, `Game.init`, `isCrazyGamesHost` | `platform.test.js`; audit (ready in about 0.9 s) |

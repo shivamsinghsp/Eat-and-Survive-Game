@@ -44,3 +44,35 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* ───── v1.2 phone overrides (kept last so they win over earlier touch rules) ───── */
+#ui:not([data-state='PLAYING']) .coach { display: none !important; }
+@media (max-width: 640px) {
+  #ui.touch-on .hud-bl, .hud-bl { left: auto; bottom: auto; right: 8px; top: 50%; transform: translateY(-50%); }
+  #ui.touch-on .minimap, .minimap { width: 92px; height: 92px; }
+  .boss-bar { top: calc(114px + var(--safe-top)); }
+  #ui.boss-on .toasts { top: calc(160px + var(--safe-top)); }
+  .evolution-screen { background: #1a0f3d; }
+  .modal > .panel { background: #1c133c; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .modal { background: #1c133c; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui.touch-on .hud-bl, .hud-bl { display: none; }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .menu-screen { justify-content: flex-start; padding-top: calc(5vh + var(--safe-top)); background: linear-gradient(180deg, rgba(20,10,50,.78) 0%, rgba(20,10,50,.45) 55%, rgba(20,10,50,0) 75%); }
+  .menu-left { margin: 0 auto; gap: 14px; }
+  .menu-buttons { gap: 10px; }
+  .menu-buttons .row { flex-wrap: nowrap; }
+  .menu-buttons .row .btn { font-size: 14px; padding: 9px 8px; min-height: 44px; white-space: nowrap; }
+  .logo-main { font-size: 50px; }
+}
+@media (max-width: 640px) {
+  .evo-card-big, .evo-card-big.apex { width: 100%; max-width: 560px; }
+  .evo-cards { align-items: center; }
+}
+@media (max-width: 640px) {
+  .toasts { top: calc(114px + var(--safe-top)); }
+  #ui.boss-on .toasts { top: calc(162px + var(--safe-top)); }
+}

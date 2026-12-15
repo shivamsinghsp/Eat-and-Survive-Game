@@ -40,7 +40,10 @@ export class ProgressionSystem {
       this.bus.emit(EV.LEVEL_UP, { level: p.level, player: p });
     }
     this.refreshGrowth();
-    if (leveled) this.session.evolution.checkAvailable();
+    if (leveled) {
+      this.session.spawner?.onPlayerLevelUp();
+      this.session.evolution.checkAvailable();
+    }
   }
 
   refreshGrowth() {

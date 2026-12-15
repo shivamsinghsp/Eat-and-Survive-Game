@@ -168,7 +168,8 @@ export class GameSession {
       p.position.x += dx;
       p.position.z += dz;
     }
-    this.obstacles.resolveCircle(p.position, p.radius * 0.98); // also guarantees world bounds
+    const trample = p.radius >= BALANCE.growth.tramplePlayerRadius ? BALANCE.growth.trampleObstacleRadius : 0;
+    this.obstacles.resolveCircle(p.position, p.radius * 0.98, trample); // also guarantees world bounds
     if (this.physics?.active) {
       const t = this.physics.playerBody.translation();
       if (Math.abs(t.x - p.position.x) > 0.01 || Math.abs(t.z - p.position.z) > 0.01) this.physics.setPlayerPosition(p.position.x, p.position.z);
@@ -235,7 +236,7 @@ export class GameSession {
       const a = (i / n) * Math.PI * 2;
       const r = creature.radius + 1;
       const type = i % 2 === 0 ? 'heal' : 'xp';
-      const amount = type === 'heal' ? 0.2 : Math.round(creature.def.xp * 0.08);
+      const amount = type === 'heal' ? 0.2 : Math.round((creature.xpReward ?? creature.def.xp) * 0.08);
       this.pickups.push(new Pickup(this._pickupId++, type, creature.position.x + Math.sin(a) * r, creature.position.z + Math.cos(a) * r, amount, BALANCE.spawn.pickupLifetime));
     }
   }

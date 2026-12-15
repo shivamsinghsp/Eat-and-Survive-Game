@@ -9,7 +9,11 @@ const ANIM_SMALL = { idleBob: 0.06, walkCycle: 14, runCycle: 20 };
 const ANIM_MED = { idleBob: 0.05, walkCycle: 10, runCycle: 15 };
 const ANIM_BIG = { idleBob: 0.03, walkCycle: 6, runCycle: 9 };
 
+// Visual danger by category: prey stay cute, predators snarl, elites & bosses look terrifying.
+const MENACE = { tiny: 0, small: 0, neutral: 0, predator: 1, elite: 2, boss: 3 };
+
 function c(def) {
+  def = { ...def, model: { menace: MENACE[def.category] ?? 0, ...def.model } };
   const animations = def.animations || (def.size < 1 ? ANIM_SMALL : def.size < 3 ? ANIM_MED : ANIM_BIG);
   return Object.freeze({
     evolutionPath: null,

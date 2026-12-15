@@ -117,3 +117,30 @@ input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--primary)
 .fatal { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--bg); color: var(--text); font-family: var(--font-body); padding: 20px; text-align: center; }
 .fatal pre { max-width: 90vw; max-height: 40vh; overflow: auto; font-size: 12px; background: rgba(0,0,0,.4); padding: 10px; border-radius: 8px; text-align: left; }
 .fatal .btn { pointer-events: auto; }
+
+/* ───── v1.2: sticky headers with Back, full-screen panels on phones (single smooth scroll container) ───── */
+.panel-head.sticky { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  margin: -22px -22px 12px; padding: 14px 18px; background: rgba(28, 19, 60, .97); border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }
+.panel-head.sticky h2 { margin: 0; font-size: 22px; text-align: center; }
+.head-spacer { width: 1px; }
+.back-btn { min-height: 38px; padding: 6px 12px; font-size: 15px; }
+.sticky-top { position: sticky; top: 0; z-index: 3; margin: -22px -22px 10px; padding: 0 22px 10px; background: rgba(28, 19, 60, .97); border-radius: var(--radius) var(--radius) 0 0; }
+.sticky-top .panel-head.sticky { margin: 0 -22px 8px; }
+.sticky-top .tabs { margin: 0; }
+.world-panel .panel-head.sticky { margin: -20px -20px 12px; }
+.modal .panel { scroll-margin-top: 0; }
+@media (max-width: 640px) {
+  .modal, .overlay-screen { padding: 0; }
+  .modal > .panel { width: 100%; min-height: 100%; max-width: none; border-radius: 0; border: 0; margin: 0; padding: 16px 14px calc(20px + var(--safe-bottom)); animation: none; }
+  .modal > .panel .panel-head.sticky, .modal > .panel .sticky-top { border-radius: 0; margin-left: -14px; margin-right: -14px; margin-top: -16px; padding-top: calc(10px + var(--safe-top)); }
+  .modal > .panel .sticky-top .panel-head.sticky { margin: 0 -14px 8px; padding-top: calc(10px + var(--safe-top)); }
+  .modal > .panel .sticky-top { padding: 0 14px 10px; }
+  /* collection: the modal itself scrolls (no nested scroll areas on touch) */
+  .collection-panel { max-height: none !important; display: block; }
+  .collection-body { overflow: visible; padding-right: 0; }
+  .panel-head.sticky h2 { font-size: 19px; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  .tab { white-space: nowrap; }
+  .world-panel { padding: 14px; }
+  .world-panel .panel-head.sticky { margin: -14px -14px 12px; padding-top: calc(10px + var(--safe-top)); border-radius: var(--radius) var(--radius) 0 0; }
+}

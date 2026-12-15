@@ -20,17 +20,28 @@
       #loading .title { font-weight: 900; letter-spacing: 2px; font-size: 22px; }
       #loading .track { width: 240px; height: 10px; border-radius: 10px; background: rgba(255,255,255,.15); overflow: hidden; }
       #loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, #3fd6b0, #ffe066); transition: width .3s; }
-      #loading-label { font-size: 13px; opacity: .7; }
+      #loading-label { font-size: 13px; opacity: .75; }
+      #loading .row { display: flex; align-items: center; gap: 10px; }
+      #loading-pct { font-weight: 900; font-size: 14px; min-width: 40px; text-align: right; }
+      #loading-tip { font-size: 13px; opacity: .85; max-width: 80vw; text-align: center; min-height: 18px; color: #c8f7e8; }
+      #loading-slow { display: none; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; opacity: .9; }
+      #loading-slow.show { display: flex; }
+      #loading-slow button { font: inherit; font-weight: 800; color: #0b2b24; background: #3fd6b0; border: 0; border-radius: 12px; padding: 8px 18px; cursor: pointer; }
+      #loading.done { transition: opacity .4s ease; }
+      #ui.booting { opacity: 0; }
+      #ui { transition: opacity .45s ease; }
     </style>
   </head>
   <body>
     <canvas id="game-canvas" aria-label="Game view"></canvas>
-    <div id="ui" data-state="BOOT"></div>
+    <div id="ui" class="booting" data-state="BOOT"></div>
     <div id="loading">
       <div class="blob"></div>
       <div class="title">MONSTER EVOLUTION</div>
-      <div class="track"><div id="loading-bar"></div></div>
+      <div class="row"><div class="track"><div id="loading-bar"></div></div><div id="loading-pct">0%</div></div>
       <div id="loading-label">Loading…</div>
+      <div id="loading-tip"></div>
+      <div id="loading-slow">Taking longer than usual – a slow connection?<button onclick="location.reload()">Reload</button></div>
     </div>
     <noscript>Monster Evolution needs JavaScript enabled to play.</noscript>
     <script type="module" src="/src/main.js"></script>

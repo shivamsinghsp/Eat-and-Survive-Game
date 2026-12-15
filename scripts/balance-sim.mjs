@@ -126,4 +126,10 @@ while (total < minutes * 60) {
 }
 const s = gm.session;
 console.log(log.join('\n'));
+if (process.env.STUCK_PROBE) {
+  const s2 = gm.session; const p2 = s2.player; const start = p2.position.clone();
+  console.log('probe start', start.x.toFixed(2), start.z.toFixed(2), 'radius', p2.radius.toFixed(2), 'state', gm.state);
+  for (const [x, z] of [[1,0],[-1,0],[0,1],[0,-1]]) { const before = p2.position.clone(); for (let i=0;i<60;i++){ gm.input.x=x; gm.input.z=z; gm.update(1/60);} console.log('dir', x, z, 'moved', p2.position.distanceTo(before).toFixed(2), 'pos', p2.position.x.toFixed(1), p2.position.z.toFixed(1)); }
+  const near = s2.obstacles.near(p2.position.x, p2.position.z, p2.radius + 3).map(o => `(${o.position.x.toFixed(1)},${o.position.z.toFixed(1)} r${o.radius.toFixed(1)})`); console.log('obstacles near', near.join(' '));
+}
 console.log(`\nresult after ${(total / 60).toFixed(1)} sim-min: world=${s.worldDef.id} level=${s.player.level} form=${s.player.formId} eaten=${s.runStats.eaten} kills=${s.runStats.kills} deaths=${deaths} score=${s.computeScore()}`);

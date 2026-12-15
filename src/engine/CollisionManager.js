@@ -21,11 +21,13 @@ export class ObstacleMap {
     return this.grid.query(x, z, r + 3, this._tmp);
   }
   /** Push a circle out of obstacles and keep it inside the world. Mutates pos. Returns true on contact. */
-  resolveCircle(pos, radius) {
+  /** Push a circle out of obstacles; obstacles with radius < ignoreBelow are skipped (trampling giants). */
+  resolveCircle(pos, radius, ignoreBelow = 0) {
     let hit = false;
     const list = this.near(pos.x, pos.z, radius);
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
+      if (o.radius < ignoreBelow) continue;
       const dx = pos.x - o.position.x;
       const dz = pos.z - o.position.z;
       const minD = radius + o.radius;

@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.2.0] – 2026-12-15 (playtest round 2: live-site audit on phone + desktop)
+### Added
+- **Creature levels follow the player.** Every creature spawns between *player level − 3* and *player level + 5*; elites spawn at +2..+6 and bosses at least +2. Health, attack, defense and XP scale from each world's native level. Creatures that fall more than 3 levels behind are promoted when you level up, and a new world spawns everything at your arriving level. "Lv N" tags appear above creatures you can't eat; boss bars show the level.
+- **Cute → dangerous evolution look.** Each form's menace grows with its stage, through:
+  - narrowed slit-pupil eyes under heavy angry brows;
+  - a snarling jaw with fangs;
+  - broader shoulders, war-paint markings and bigger claws;
+  - shoulder spikes and extra horns;
+  - glowing eyes and an aggressive lean.
+  
+  Predators, elites and bosses follow the same rules; prey stay cute.
+- **Element lock.** Your element is permanent for the run. The evolution screen shows "🔥 Your path: Fire" and lists the other elements' forms as locked, and the HUD shows the element icon.
+- **Giants trample small props.** Once the player's radius is 2.0 or more, small rocks and props no longer block movement; big rocks, trees, ponds and walls still do. This fixes Apex monsters getting wedged between rocks.
+- **Back buttons:** a sticky "← Back" header in How to Play, Collection, Settings and World Select.
+- **Loader:**
+  - real progress with a percentage;
+  - rotating tips;
+  - waits for fonts and the first frame, then cross-fades;
+  - a "taking longer than usual – Reload" hint after 15 s.
+
+### Fixed
+- **Notifications overlapped the HUD.** They now sit in their own lane below the HUD, or below the boss bar during boss fights, with at most 2 at a time on phones.
+- The level-up banner showed the word **"null"**; the first evolution screen did too.
+- **Congested phone screens:**
+  - the HUD is now one compact card (name with element, HP, XP, a one-line evolve hint and a one-line mission);
+  - the minimap moved to the right edge;
+  - the menu monsters stand below the buttons;
+  - evolution cards are compact with a sticky Evolve footer;
+  - panels are full screen and opaque.
+- **Scrolling on phones:** each panel has a single scroll container (no nested scroll areas), and the tabs row scrolls horizontally.
+- **Slow start on Vercel:** the CrazyGames SDK now loads only on CrazyGames domains (or with `?sdk`), so other hosts no longer wait up to 4 s for it.
+- No coaching tips during boss fights or over menus.
+
+### Tests
+- **88 unit tests:** creature levels (7), platform host detection (2), trampling, plus a real-Rapier physics test.
+- **29 browser checks:** no "null" text, creatures within 3 levels of the player, and no overlap between notifications, minimap and HUD card on phones.
+- Audited on Pixel 7 (412×915), 390×700, 360×740 and desktop 1280×720.
+
 ## [1.1.0] – 2026-12-15 (playtest feedback: progression, scrolling, catching, clarity)
 ### Fixed
 - **Pages could not scroll.** A global touch handler blocked every scroll gesture, `touch-action: none` was set on the page body, and several panels had no scroll area. Now only the game canvas, joystick and action buttons block gestures. Every screen and modal scrolls (mouse wheel, touch, keyboard) and centres its content without clipping the top.

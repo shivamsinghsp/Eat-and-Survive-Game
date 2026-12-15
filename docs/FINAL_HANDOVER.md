@@ -1,4 +1,4 @@
-# Final Developer Handover — Monster Evolution: Eat to Survive v1.1.0
+# Final Developer Handover — Monster Evolution: Eat to Survive v1.2.0
 
 Date: 2026-12-15 · Repository: `shivamsinghsp/eat-and-survive-game` · Branch: `claude/trusting-fermat-0cat9i`
 
@@ -49,10 +49,10 @@ Upload `monster-evolution-crazygames-build.zip` (`index.html` at its root) to th
 ## 7. Test results (executed 2026-12-15)
 | Check | Result |
 |---|---|
-| Vitest (8 files) | **77 / 77 passed** |
-| Browser smoke test (production build, headless Chromium) | **25 / 25 passed, 0 console errors** |
+| Vitest (11 files) | **88 / 88 passed** |
+| Browser smoke test (production build, headless Chromium) | **29 / 29 passed, 0 console errors** |
 | Production build | ✅ 14 files, 5.16 MB (ZIP 1.96 MB) |
-| Balance simulation (3 seeds, v1.1) | All three runs clear all four worlds in 13.6–19.8 sim-min; level 5 at 1.1–1.5 min |
+| Balance simulation (3 seeds, v1.2) | All three runs clear all four worlds in 12–16 sim-min; level 5 at 1.1–1.4 min |
 | Simulation cost | 0.066–0.086 ms per 60 Hz step (38–53 creatures) |
 | Rendering (SwiftShader) | 120–190 draw calls, 58–70k triangles; FPS not representative |
 

@@ -4,6 +4,7 @@ import { xpForLevel, BALANCE } from '../data/balance.js';
 import { getAbility } from '../data/abilities.js';
 import { EVOLUTION_TREE } from '../data/evolutions.js';
 import { EatingSystem } from '../systems/EatingSystem.js';
+import { ELEMENT_ICON } from './EvolutionScreen.js';
 import { CreatureAI } from '../systems/CreatureAI.js';
 
 /**
@@ -25,11 +26,12 @@ export class GameHUD {
     this.xpText = el('span', { class: 'bar-text' });
     this.evoDots = el('div', { class: 'evo-dots' });
     this.evoHint = el('div', { class: 'evo-hint' });
+    this.missionMini = el('div', { class: 'mission-mini' });
     const tl = el('div', { class: 'hud-tl' },
       el('div', { class: 'hud-id' }, el('div', { class: 'portrait-wrap' }, this.portrait, this.level), el('div', { class: 'hud-bars' }, this.name,
         el('div', { class: 'bar' }, this.hpGhost, this.hpFill, this.hpText),
         el('div', { class: 'bar small' }, this.xpFill, this.xpText),
-        this.evoDots, this.evoHint)));
+        this.evoDots, this.evoHint, this.missionMini)));
     this.bossWrap = el('div', { class: 'boss-bar hidden' });
     this.bossName = el('div', { class: 'boss-name' });
     this.bossFill = el('div', { class: 'bar-fill boss' });
@@ -86,7 +88,7 @@ export class GameHUD {
     this._set('form', p.formId, () => {
       const url = g.portraits.get(`form:${p.formId}`, p.form.model);
       if (url) this.portrait.src = url;
-      this.name.textContent = p.form.name;
+      this.name.textContent = `${ELEMENT_ICON[p.form.element] || ''} ${p.form.name}`;
       this.node.style.setProperty('--accent', hex(p.form.transformation.color));
     });
     this._set('lvl', p.level, (v) => (this.level.textContent = v));
@@ -115,7 +117,7 @@ export class GameHUD {
       ? `👑 ${t('apex')}`
       : p.level >= nextNode.level
         ? `🧬 ${t('evolveReady')}`
-        : `🧬 ${t('evolve')}: ${t('level')} ${nextNode.level} · ${nextNode.level - p.level} ${t('levelsToGo')}`;
+        : `🧬 ${t('evolve')} ${t('level')} ${nextNode.level} · ${nextNode.level - p.level} ${t('levelsToGo')}`;
     this._set('evoHint', evoText, (v) => (this.evoHint.textContent = v));
     this._coach(dt, s, p);
     // evolve button
@@ -149,13 +151,17 @@ export class GameHUD {
       this.missionTitle.textContent = m.title;
       this.missionDesc.textContent = `${m.description} (${Math.floor(prog)}/${m.count})`;
       this.missionFill.style.width = `${(prog / m.count) * 100}%`;
+      this.missionMini.textContent = `🎯 ${m.title} · ${Math.floor(prog)}/${m.count}`;
     });
     // boss
     const b = s.boss;
     const showBoss = !!(b && b.alive);
-    this._set('bossOn', showBoss, (v) => this.bossWrap.classList.toggle('hidden', !v));
+    this._set('bossOn', showBoss, (v) => {
+      this.bossWrap.classList.toggle('hidden', !v);
+      document.getElementById('ui')?.classList.toggle('boss-on', v);
+    });
     if (showBoss) {
-      this._set('bossName', `${b.def.name}${b.enraged ? ' 🔥' : ''}`, (v) => (this.bossName.textContent = v));
+      this._set('bossName', `${b.def.name} · ${t('level')} ${b.level}${b.enraged ? ' 🔥' : ''}`, (v) => (this.bossName.textContent = v));
       this._set('bossHp', Math.round(b.healthFraction * 400), () => (this.bossFill.style.width = `${b.healthFraction * 100}%`));
     }
     // fps
@@ -174,6 +180,10 @@ export class GameHUD {
   _coach(dt, s, p) {
     const g = this.game;
     if ((g.meta.profile.runs || 0) > 3) return;
+    if (s.boss && s.boss.alive) {
+      this.coach.classList.add('hidden');
+      return;
+    }
     this.coachTimer -= dt;
     if (this.coachTimer > 0) return;
     const st = s.runStats;

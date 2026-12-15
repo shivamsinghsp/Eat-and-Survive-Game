@@ -276,6 +276,9 @@ export const EVOLUTION_TREE = Object.freeze({
   night_reaper: { level: 20, choices: ['void_sovereign'] },
 });
 
+// Cute → dangerous: the visual menace of a form equals its evolution stage (Sprout 0 … Apex 3).
+for (const f of Object.values(FORMS)) f.model.menace = f.stage;
+
 export function getForm(id) {
   return FORMS[id] || null;
 }
