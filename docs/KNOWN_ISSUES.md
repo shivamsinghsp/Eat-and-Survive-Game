@@ -11,4 +11,4 @@
 | KI-007 | GLB model loading (AssetManager) is implemented but no GLB assets exist to exercise it. | Low | — | Accepted | Test when the first GLB art is added |
 | KI-008 | Ads were exercised only in fallback mode (SDK unreachable), so the real ad flow is untested. | Medium | — | Open | Test on the CrazyGames QA tool (local environment simulates ads) |
 | KI-009 | Pushing to `shivamsinghsp/eat-and-survive-game` was refused for the development session (GitHub App access). Commits exist locally. | Process | `git push` → 403 | Open | Grant the Claude GitHub App access, then push branch `claude/trusting-fermat-0cat9i` |
-| KI-010 | The bot occasionally dies to bosses on the first attempt. Human players dodge telegraphs, but difficulty for new players needs playtesting. | Low | `node scripts/balance-sim.mjs forest 30 1` | Open | Human playtests |
+| KI-010 | Boss difficulty varies by build: the balance bot with a Magma Drake build (seed 3) stopped at the Ice Titan after 6 deaths. Human players dodge telegraphs, but this needs playtesting. | Low | `node scripts/balance-sim.mjs forest 60 3` | Open | Human playtests; tune `ice_titan` attack/HP if confirmed |

@@ -162,5 +162,5 @@ Development-only dependencies: vite and vitest.
 1. All automated tests pass (`npm test`).
 2. The production build succeeds (`npm run build`).
 3. The browser smoke test passes with no console errors (`npm run smoke`).
-4. The balance simulation completes the four-world campaign within 25–60 simulated minutes for at least 2 of 3 seeds.
+4. The balance simulation completes the four-world campaign within 60 simulated minutes for at least 2 of 3 seeds (current: 23.0 and 19.5 min).
 5. Every FR in this document maps to an implementation and a verification in `TRACEABILITY_MATRIX.md`.

@@ -373,7 +373,8 @@ All tunables live in `data/balance.js`, `data/creatures.js`, `data/worlds.js` an
   * prey flee multiplier 1.35 → 1.12, so prey are catchable;
   * world XP multipliers re-tuned;
   * boss XP made absolute;
-  * late bosses' HP increased (Ice Titan 9,500, Lava Dragon 20,000).
+  * late bosses' HP increased (Ice Titan 9,500, Lava Dragon 15,000);
+  * boss leash regeneration reduced to 0.5%/s after 3 s out of range (it was 2%/s, which made late bosses unwinnable once you retreated).
 
 ## 29. Replayability
 

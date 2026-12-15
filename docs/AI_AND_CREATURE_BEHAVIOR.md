@@ -92,7 +92,7 @@ Speed is multiplied by status slow, and stun sets it to 0.
   * **volley:** a ring of 10 projectiles (16 when enraged) at 9–12 units/s, each dealing 0.9× attack.
   * **summon:** 3 minions (they do not respawn).
 * **Enrage:** at 40–50% HP. +25% speed, faster patterns and a denser volley.
-* **Leash:** if the player is more than 2.6× the arena radius away, the boss returns to the centre and regenerates 2%/s.
+* **Leash:** if the player is more than 2.6× the arena radius away, the boss returns to the centre. After 3 s away it regenerates 0.5% of max HP per second.
 * **Defeat:**
   * XP and score;
   * the next world unlocked;

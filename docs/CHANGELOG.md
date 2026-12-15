@@ -19,7 +19,8 @@
 ### Balancing (from the balance simulation)
 - Prey flee multiplier 1.35 → 1.12 (prey were nearly uncatchable).
 - World XP multipliers set to 1.6 / 1.4 / 1.3 / 1.2; boss XP no longer multiplied; mission rewards absolute.
-- Boss HP: Forest Guardian 1,500, Desert Colossus 4,200, Ice Titan 9,500, Lava Dragon 20,000.
+- Boss HP: Forest Guardian 1,500, Desert Colossus 4,200, Ice Titan 9,500, Lava Dragon 15,000.
+- Boss leash regeneration: 2%/s → 0.5%/s, and only after 3 s out of range.
 - Forest boss requirement: level 8 → 9; Forest Guardian attack 22 → 18.
 - Camera brought closer (height 15 → 12.5, distance 10.5 → 8.5).
 
@@ -31,6 +32,7 @@
 - Dragon's Land palette brightened.
 - Hit flash softened for creatures.
 - Simulation randomness is fully seeded: fixed a flaky determinism test.
+- Bosses no longer heal out of reach when the player briefly retreats.
 - Test scripts no longer leave preview servers running.
 
 ### Breaking changes

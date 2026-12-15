@@ -52,7 +52,7 @@ Upload `monster-evolution-crazygames-build.zip` (`index.html` at its root) to th
 | Vitest (8 files) | **72 / 72 passed** |
 | Browser smoke test (production build, headless Chromium) | **16 / 16 passed, 0 console errors** |
 | Production build | ✅ 14 files, 5.16 MB (ZIP 1.96 MB) |
-| Balance simulation (3 seeds × 60 sim-min) | Full four-world clear in 33 and 45 sim-min; third seed reached the Frozen Kingdom at level 20 |
+| Balance simulation (3 seeds × 60 sim-min) | Full four-world clear in 23.0 and 19.5 sim-min; the third seed (Magma Drake build) beat two bosses, then stopped at the Ice Titan after 6 deaths |
 | Simulation cost | 0.066–0.086 ms per 60 Hz step (38–53 creatures) |
 | Rendering (SwiftShader) | 120–190 draw calls, 58–70k triangles; FPS not representative |
 

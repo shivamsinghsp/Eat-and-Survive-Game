@@ -44,7 +44,7 @@ It also saves 12 screenshots (menu, worlds, gameplay, evolution, ability, pause,
 | Vitest | 72 | 72 | 0 |
 | Browser smoke | 16 | 16 | 0 |
 | Production build (`vite build`) | ✓ | ✓ | — |
-| Balance sim (forest → dragon, seeds 1–3, 60 sim-min) | 3 | 2 full clears (33 and 45 sim-min); 1 reached Ice at level 20 | — |
+| Balance sim (forest → dragon, seeds 1–3, 60 sim-min) | 3 | 2 full clears (23.0 and 19.5 sim-min); 1 run (Magma Drake build) beat two bosses, then stopped at the Ice Titan after 6 deaths (the bot's limit) | — |
 
 Failures found and fixed during QA (see `CHANGELOG.md`):
 * evolution-screen toasts overlapping;
@@ -54,7 +54,9 @@ Failures found and fixed during QA (see `CHANGELOG.md`):
 * the dark Dragon's Land palette;
 * an over-bright hit flash;
 * stray preview processes in the test scripts;
-* boss-requirement drift in the smoke script.
+* boss-requirement drift in the smoke script;
+* non-seeded randomness making a determinism test flaky;
+* boss leash regeneration making late bosses unwinnable.
 
 ## 5. Gameplay test checklist (manual)
 | Area | Check | Status |

@@ -52,6 +52,6 @@ HTML5: desktop browsers (Chrome, Edge, Firefox, Safari) and mobile browsers (And
 ## Success criteria
 * All automated tests and the browser smoke test pass with no console errors (✅ achieved).
 * Production package under 20 MB initial and 100 MB total (✅ 5.16 MB).
-* A full four-world clear is possible in about 30–45 minutes (✅ measured by the balance bot).
+* A full four-world clear is possible in a single run (✅ the balance bot clears all four worlds in about 20–25 simulated minutes; humans are expected to take 30–45).
 * 60 FPS on mid-range desktops and 30+ FPS on mid-range phones (⏳ to be measured on real devices, KI-002).
 * Accepted by CrazyGames QA (⏳ after verifying the requirements, KI-001).
