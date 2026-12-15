@@ -107,6 +107,7 @@ export class Game {
     this.onProgress(1, 'Ready');
     this.audio.playMusic(getWorldMusic('forest'));
     if (params.has('debug')) window.__game = this;
+    if (params.has('cover')) this.uiRoot.classList.add('cover-mode'); // marketing captures: logo only
     window.__gameReady = true;
   }
 

@@ -133,7 +133,7 @@ export function animateCreature(view, e, dt, time, cfg = {}) {
   // hit flash
   const mats = view.userData.flashMats;
   if (mats) {
-    const f = Math.max(0, e.hitFlash || 0) * 2.2;
+    const f = Math.max(0, e.hitFlash || 0) * (e.kind === 'player' ? 2.2 : 1.4);
     const extra = view.userData.extraGlow || 0;
     for (const m of mats) {
       const b = m.userData.baseEmissive;

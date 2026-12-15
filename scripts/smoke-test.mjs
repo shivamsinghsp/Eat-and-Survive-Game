@@ -8,8 +8,15 @@ import { mkdirSync } from 'node:fs';
 
 const out = process.argv[2] || 'smoke-output';
 mkdirSync(out, { recursive: true });
-const server = spawn('npx', ['vite', 'preview', '--port', '4179', '--strictPort'], { stdio: 'pipe' });
-await new Promise((r) => setTimeout(r, 2500));
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', '4179', '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
+for (let i = 0; i < 60; i++) {
+  try {
+    if ((await fetch('http://localhost:4179/')).ok) break;
+  } catch {
+    /* server not up yet */
+  }
+  await new Promise((r) => setTimeout(r, 500));
+}
 const errors = [];
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const results = [];
@@ -76,7 +83,7 @@ try {
   // boss
   await page.evaluate(() => {
     const s = window.__game.gm.session;
-    s.progression.addXp(1300);
+    s.progression.addXp(2200); // reach the Forest Guardian's level requirement (9)
     const a = s.layout.arena;
     s.teleportPlayer(a.x - 4, a.z + 2);
   });

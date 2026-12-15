@@ -94,3 +94,10 @@
 .ach-desc { font-size: 12px; color: var(--muted); }
 .portrait { display: block; margin: 0 auto; object-fit: contain; }
 .portrait.placeholder { width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+
+/* marketing cover mode (?cover): logo only over the live 3D backdrop */
+.cover-mode .menu-buttons, .cover-mode .menu-best, .cover-mode .world-panel { display: none !important; }
+.cover-mode .menu-screen { align-items: flex-start; justify-content: center; background: linear-gradient(180deg, rgba(20,10,50,.55), rgba(20,10,50,0) 45%); }
+.cover-mode .menu-left { align-items: center; text-align: center; margin-top: 5vh; width: auto; }
+.cover-mode .logo { text-align: center; }
+.cover-mode .logo-main { transform-origin: center; }
