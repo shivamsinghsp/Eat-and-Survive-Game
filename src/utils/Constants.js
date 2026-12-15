@@ -13,6 +13,7 @@ export const GameState = Object.freeze({
   EVOLVING: 'EVOLVING',
   DEAD: 'DEAD',
   TRANSITION: 'TRANSITION',
+  VICTORY: 'VICTORY',
 });
 
 export const Category = Object.freeze({
