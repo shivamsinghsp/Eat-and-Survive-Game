@@ -66,7 +66,7 @@ export class MissionSystem {
     if (r.progress >= m.count && !r.completed) {
       r.completed = true;
       this.bus.emit(EV.MISSION_COMPLETED, { mission: m, rewardXp: m.rewardXp });
-      this.session.progression.addXp(m.rewardXp * (this.session.worldDef.xpMultiplier || 1), 'mission');
+      this.session.progression.addXp(m.rewardXp, 'mission');
     }
   }
 

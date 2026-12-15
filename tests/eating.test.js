@@ -15,8 +15,9 @@ describe('EatingSystem', () => {
     const bug = addCreature(session, 'tiny_bug', 0.5, 0);
     const eaten = record(bus, EV.CREATURE_EATEN);
     const xp = session.eating.tryEat(p, bug);
-    expect(xp).toBe(bug.def.xp);
-    expect(p.xp).toBe(bug.def.xp);
+    const expected = Math.round(bug.def.xp * session.worldDef.xpMultiplier);
+    expect(xp).toBe(expected);
+    expect(p.xp).toBe(expected);
     expect(bug.alive).toBe(false);
     expect(bug.consumed).toBe(true);
     expect(eaten).toHaveLength(1);
@@ -46,7 +47,7 @@ describe('EatingSystem', () => {
     session.eating.tryEat(session.player, bug);
     session.eating.consumeKill(session.player, bug);
     expect(xpEvents).toHaveLength(1);
-    expect(session.player.xp).toBe(bug.def.xp);
+    expect(session.player.xp).toBe(Math.round(bug.def.xp * session.worldDef.xpMultiplier));
   });
 
   it('bosses can never be eaten', () => {
@@ -72,7 +73,7 @@ describe('EatingSystem', () => {
     expect(fang.alive).toBe(false);
     expect(fang.rewarded).toBe(true);
     const xp = session.player.xp;
-    expect(xp).toBe(fang.def.xp);
+    expect(xp).toBe(Math.round(fang.def.xp * session.worldDef.xpMultiplier));
     session.combat.damage(fang, 99999, session.player, {});
     expect(session.player.xp).toBe(xp);
   });

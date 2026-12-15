@@ -59,7 +59,9 @@ export class EatingSystem {
     }
     creature.killedBy = player;
     creature.state = AIState.DEAD;
-    const xp = Math.round(creature.def.xp * (this.session.worldDef?.xpMultiplier || 1));
+    // boss rewards are tuned absolutely; everything else scales with the world multiplier
+    const mult = creature.kind === 'boss' ? 1 : this.session.worldDef?.xpMultiplier || 1;
+    const xp = Math.round(creature.def.xp * mult);
     player.playAction('eat');
     const heal = Math.round(player.maxHealth * BALANCE.eat.healFraction);
     if (heal > 0 && player.health < player.maxHealth) {

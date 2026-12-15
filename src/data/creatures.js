@@ -16,7 +16,7 @@ function c(def) {
     abilities: [],
     attackCooldown: 1.2,
     attackRange: 0.5,
-    fleeSpeedMul: 1.35,
+    fleeSpeedMul: 1.12,
     modelPath: `procedural:${def.model.plan}`,
     ...def,
     animations,
@@ -113,7 +113,7 @@ export const CREATURES = Object.freeze({
     id: 'forest_guardian', name: 'Forest Guardian', category: 'boss', aiType: 'boss', worlds: ['forest'],
     description: 'An ancient tree-golem awakened to defend the heart of the forest.',
     model: { plan: 'golem', body: 0x6d4c41, accent: 0x3e2723, eye: 0x76ff03, glow: 0x76ff03, moss: 0x43a047, crest: 'tree', crestColor: 0x2e7d32 },
-    size: 6.5, health: 1400, attack: 22, defense: 12, speed: 3.6, xp: 1500, detectionRange: 30, attackCooldown: 1.4,
+    size: 6.5, health: 1500, attack: 18, defense: 12, speed: 3.6, xp: 1100, detectionRange: 30, attackCooldown: 1.4,
     boss: { patterns: ['slam', 'charge', 'volley', 'summon'], summon: 'forest_rabbit', projectileColor: 0x76ff03, enrageAt: 0.4 },
   }),
 
@@ -194,7 +194,7 @@ export const CREATURES = Object.freeze({
     id: 'desert_colossus', name: 'Desert Colossus', category: 'boss', aiType: 'boss', worlds: ['desert'],
     description: 'A colossal sandstone titan buried for a thousand years.',
     model: { plan: 'golem', body: 0xd7b377, accent: 0x8d6e63, eye: 0xffab00, glow: 0xffd740, crest: 'crown', crestColor: 0xffd740 },
-    size: 8, health: 2600, attack: 32, defense: 18, speed: 3.8, xp: 3000, detectionRange: 32, attackCooldown: 1.3,
+    size: 8, health: 4200, attack: 28, defense: 18, speed: 3.8, xp: 2400, detectionRange: 32, attackCooldown: 1.3,
     boss: { patterns: ['slam', 'charge', 'volley', 'summon'], summon: 'scorpling', projectileColor: 0xffab00, enrageAt: 0.4 },
   }),
 
@@ -269,7 +269,7 @@ export const CREATURES = Object.freeze({
     id: 'ice_titan', name: 'Ice Titan', category: 'boss', aiType: 'boss', worlds: ['ice'],
     description: 'The frozen king of the north, wrapped in eternal blizzards.',
     model: { plan: 'golem', body: 0x90caf9, accent: 0x1565c0, eye: 0xffffff, glow: 0x18ffff, crystals: 0xe1f5fe, crest: 'crown', crestColor: 0xe1f5fe, fur: true },
-    size: 9.5, health: 4200, attack: 42, defense: 26, speed: 3.8, xp: 4500, detectionRange: 34, attackCooldown: 1.2,
+    size: 9.5, health: 9500, attack: 46, defense: 28, speed: 3.8, xp: 3800, detectionRange: 34, attackCooldown: 1.2,
     boss: { patterns: ['slam', 'charge', 'volley', 'summon'], summon: 'ice_slime', projectileColor: 0x80d8ff, enrageAt: 0.45, slowOnHit: true },
   }),
 
@@ -338,7 +338,7 @@ export const CREATURES = Object.freeze({
     id: 'lava_dragon', name: 'Lava Dragon', category: 'boss', aiType: 'boss', worlds: ['dragon'],
     description: 'The Dragon King. Only a true Apex can stand against it.',
     model: { plan: 'dragon', body: 0x8e0000, belly: 0xffab00, accent: 0x1a0000, eye: 0xffff00, glow: 0xff6d00, horns: { count: 4, color: 0x212121, size: 1.3 }, wings: { color: 0x5d0000 }, teeth: true, spikes: { count: 7, color: 0xffab00, size: 0.9 }, crest: 'crown', crestColor: 0xffd600 },
-    size: 11, health: 7000, attack: 55, defense: 30, speed: 4.2, xp: 8000, detectionRange: 36, attackCooldown: 1.1,
+    size: 11, health: 20000, attack: 62, defense: 32, speed: 4.2, xp: 8000, detectionRange: 36, attackCooldown: 1.1,
     boss: { patterns: ['slam', 'charge', 'volley', 'summon'], summon: 'lava_slime', projectileColor: 0xff6d00, enrageAt: 0.5 },
   }),
 });

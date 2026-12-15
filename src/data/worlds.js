@@ -12,7 +12,7 @@ export const WORLDS = Object.freeze({
     halfSize: 70,
     startLevel: 1,
     unlockedBy: null,
-    xpMultiplier: 1,
+    xpMultiplier: 1.6,
     palette: {
       sky: 0x9fd8ff, fog: 0xbfe6d8, fogNear: 45, fogFar: 120,
       ground: 0x6cc24a, ground2: 0x4fa83a, path: 0xd9c38a, hemiSky: 0xdff4ff, hemiGround: 0x5a8f3a,
@@ -49,7 +49,7 @@ export const WORLDS = Object.freeze({
       { id: 'forest_hunter', count: 1 },
     ],
     elites: [{ id: 'alpha_wolf', count: 1, territoryRadius: 12 }],
-    boss: { id: 'forest_guardian', requiredLevel: 8 },
+    boss: { id: 'forest_guardian', requiredLevel: 9 },
     music: { root: 60, scale: [0, 2, 4, 7, 9], tempo: 96, wave: 'triangle', pad: 'sine' },
     nextWorld: 'desert',
   },
@@ -64,7 +64,7 @@ export const WORLDS = Object.freeze({
     halfSize: 80,
     startLevel: 7,
     unlockedBy: 'forest_guardian',
-    xpMultiplier: 1.5,
+    xpMultiplier: 1.4,
     palette: {
       sky: 0xffd59e, fog: 0xf3d2a2, fogNear: 50, fogFar: 135,
       ground: 0xe8c27a, ground2: 0xd4a85a, path: 0xc8955a, hemiSky: 0xfff1d6, hemiGround: 0xb88a4a,
@@ -116,7 +116,7 @@ export const WORLDS = Object.freeze({
     halfSize: 80,
     startLevel: 12,
     unlockedBy: 'desert_colossus',
-    xpMultiplier: 2.2,
+    xpMultiplier: 1.3,
     palette: {
       sky: 0xcfe8ff, fog: 0xe3f1ff, fogNear: 40, fogFar: 120,
       ground: 0xf2f8ff, ground2: 0xd6e8f8, path: 0xb8d4ee, hemiSky: 0xf0f8ff, hemiGround: 0x9fbcd8,
@@ -166,7 +166,7 @@ export const WORLDS = Object.freeze({
     halfSize: 85,
     startLevel: 16,
     unlockedBy: 'ice_titan',
-    xpMultiplier: 3,
+    xpMultiplier: 1.2,
     palette: {
       sky: 0x6a2c22, fog: 0x7a3426, fogNear: 40, fogFar: 125,
       ground: 0x7a5a50, ground2: 0x564038, path: 0x8d6e63, hemiSky: 0xffc2a8, hemiGround: 0x4a2a20,
