@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sensitivity: 1.0,
   language: 'en',
   showFps: false,
+  muted: false,
 });
 
 export function createDefaultSave() {
@@ -136,6 +137,7 @@ export function sanitizeSave(raw) {
   d.settings.sensitivity = num(s.sensitivity, DEFAULT_SETTINGS.sensitivity, 0.5, 2);
   d.settings.language = ['en', 'es', 'fr'].includes(s.language) ? s.language : DEFAULT_SETTINGS.language;
   d.settings.showFps = s.showFps === true;
+  d.settings.muted = s.muted === true;
   return d;
 }
 

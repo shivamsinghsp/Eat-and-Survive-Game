@@ -168,9 +168,9 @@ export const WORLDS = Object.freeze({
     unlockedBy: 'ice_titan',
     xpMultiplier: 3,
     palette: {
-      sky: 0x3a1a1a, fog: 0x4a2020, fogNear: 35, fogFar: 115,
-      ground: 0x4a3a36, ground2: 0x2e2422, path: 0x6d4c41, hemiSky: 0xff8a65, hemiGround: 0x2a1010,
-      sun: 0xffb08a, sunIntensity: 2.2, ambient: 0.5, water: 0xff6d00,
+      sky: 0x6a2c22, fog: 0x7a3426, fogNear: 40, fogFar: 125,
+      ground: 0x7a5a50, ground2: 0x564038, path: 0x8d6e63, hemiSky: 0xffc2a8, hemiGround: 0x4a2a20,
+      sun: 0xffd0b0, sunIntensity: 2.8, ambient: 0.9, water: 0xff6d00,
     },
     props: [
       { type: 'darkrock', count: 40, collider: true, radius: 1.2, scale: [0.8, 2.0] },

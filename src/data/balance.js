@@ -70,8 +70,8 @@ export const BALANCE = Object.freeze({
 
   camera: Object.freeze({
     fov: 50,
-    baseHeight: 15,
-    baseDistance: 10.5,
+    baseHeight: 12.5,
+    baseDistance: 8.5,
     zoomPerSize: 0.42,
     maxZoom: 2.7,
     followRate: 6,

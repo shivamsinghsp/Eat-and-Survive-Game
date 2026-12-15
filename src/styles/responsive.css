@@ -1,0 +1,45 @@
+/* ───── Responsive & touch layouts ───── */
+#ui.touch-on .desk-only, #ui.touch-on .ab-key { display: none; }
+#ui.touch-on .ability-slot { width: 92px; height: 92px; }
+#ui.touch-on .ability-slot.dash { width: 70px; height: 70px; }
+#ui.touch-on .hud-bl { left: auto; right: 12px; bottom: auto; top: calc(150px + var(--safe-top)); }
+#ui.touch-on .minimap { width: 110px; height: 110px; }
+
+@media (max-width: 900px) {
+  .menu-screen { flex-direction: column; justify-content: center; gap: 16px; background: rgba(20,10,50,.55); overflow: auto; }
+  .menu-left { align-items: center; text-align: center; }
+  .logo { text-align: center; }
+  .logo-main { transform-origin: center; }
+  .world-panel { position: absolute; inset: 12px; width: auto; max-height: none; z-index: 5; }
+  .world-grid { grid-template-columns: 1fr; }
+  .mission-card { width: 180px; }
+  .hud-bars { width: 160px; }
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .hud-id { padding: 6px 10px 6px 6px; border-radius: 16px; }
+  .portrait-wrap, .hud-portrait { width: 46px; height: 46px; }
+  .hud-name { font-size: 15px; }
+  .hud-bars { width: 130px; }
+  .mission-card { width: 150px; padding: 6px 8px; }
+  .mission-desc { display: none; }
+  .boss-bar { top: calc(78px + var(--safe-top)); width: 70vw; }
+  .boss-name { font-size: 15px; }
+  .evo-card-big { width: min(92vw, 290px); }
+  .evo-art { height: 100px; } .evo-art img { height: 100px; }
+  .evo-desc { display: none; }
+  .btn-xl { font-size: 19px; padding: 12px 22px; }
+  .logo-main { font-size: 52px; }
+  .toasts { top: calc(90px + var(--safe-top)); }
+  .collection-panel { padding: 14px; }
+  .card-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .menu-screen { flex-direction: row; padding: 2vh 3vw; }
+  .menu-left { gap: 10px; }
+  .logo-main { font-size: 44px; }
+  .evolution-screen { justify-content: flex-start; }
+  #ui.touch-on .hud-bl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
+}
