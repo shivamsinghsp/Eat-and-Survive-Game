@@ -38,9 +38,9 @@ npm run package   # build + monster-evolution-crazygames-build.zip
 
 ## Testing
 ```bash
-npm test                  # 72 Vitest unit/integration tests (headless simulation)
+npm test                  # 77 Vitest unit/integration tests (headless simulation)
 npm run test:watch
-npm run build && npm run smoke   # headless-Chromium smoke test of the real build (16 checks)
+npm run build && npm run smoke   # headless-Chromium smoke test of the real build (25 checks)
 npm run balance -- forest 45 1   # bot plays the real simulation, reports pacing
 ```
 

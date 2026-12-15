@@ -103,7 +103,7 @@ export class BossController {
       b.speedFrac = Math.hypot(b.position.x - a.x, b.position.z - a.z) > 2 ? 0.9 : 0;
       b.leashTime = (b.leashTime || 0) + dt;
       // slow regeneration only after the player has really left (prevents cheese without making retreats pointless)
-      if (b.leashTime > 3) b.health = Math.min(b.maxHealth, b.health + b.maxHealth * 0.005 * dt);
+      if (b.leashTime > 8) b.health = Math.min(b.maxHealth, b.health + b.maxHealth * 0.003 * dt);
       return;
     }
     b.leashTime = 0;

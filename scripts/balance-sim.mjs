@@ -39,6 +39,7 @@ choose();
 const dt = 1 / 60;
 let total = 0;
 let attempts = 0;
+const stuck = { timer: 0, last: null, moving: true, detour: 0 };
 while (total < minutes * 60) {
   if (gm.state === 'DEAD') {
     attempts++;
@@ -49,6 +50,7 @@ while (total < minutes * 60) {
   if (gm.state === 'VICTORY') break;
   const s = gm.session;
   const p = s.player;
+  if (!stuck.last) stuck.last = p.position.clone();
   // bot brain
   let tx = 0;
   let tz = 0;
@@ -96,11 +98,30 @@ while (total < minutes * 60) {
   const l = Math.hypot(tx, tz) || 1;
   gm.input.x = tx / l;
   gm.input.z = tz / l;
+  // unstick: a human steers around trees/rocks; the bot sidesteps for a moment when it stops making progress
+  stuck.timer += dt;
+  if (stuck.timer > 1) {
+    stuck.moving = p.position.distanceTo(stuck.last) > 0.6;
+    stuck.last.copy(p.position);
+    stuck.timer = 0;
+    if (!stuck.moving) stuck.detour = 1.2;
+  }
+  if (stuck.detour > 0) {
+    stuck.detour -= dt;
+    const sx = -gm.input.z;
+    const sz = gm.input.x;
+    gm.input.x = sx * 0.9 + gm.input.x * 0.3;
+    gm.input.z = sz * 0.9 + gm.input.z * 0.3;
+  }
   // abilities when something is close
   if ((danger && dangerD < 6 + p.radius) || (s.boss && s.boss.alive && s.boss.position.distanceTo(p.position) < 8 + s.boss.radius)) gm.input.ability = true;
   if (s.evolution.isAvailable()) gm.openEvolution();
   choose();
   gm.update(dt);
+  if (process.env.BOSS_DEBUG && Math.round(total * 60) % 1800 === 0 && s.boss) {
+    const b = s.boss;
+    console.log(`[${(total / 60).toFixed(1)}m] boss ${b.def.name} hp ${Math.round(b.health)} alive ${b.alive} dist ${b.position.distanceTo(p.position).toFixed(1)} playerHp ${Math.round(p.healthFraction * 100)}% telegraph ${b.telegraph?.kind || '-'}`);
+  }
   total += dt;
 }
 const s = gm.session;

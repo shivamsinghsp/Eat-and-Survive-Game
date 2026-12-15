@@ -46,6 +46,15 @@ try {
   await page.keyboard.up('KeyW');
   const moved = await page.evaluate(() => window.__game.gm.session.player.position.length());
   check('player moves with keyboard', moved > 1, `distance ${moved.toFixed(2)}`);
+  const clarity = await page.evaluate(() => {
+    const g = window.__game;
+    const rings = [...g.views.views.values()].filter((v) => v.userData.indicator?.visible).length;
+    return { arrow: g.views.foodArrow.visible, rings, coach: !document.querySelector('.coach').classList.contains('hidden'), hint: document.querySelector('.evo-hint').textContent };
+  });
+  check('guide arrow points to food', clarity.arrow);
+  check('edible/danger rings visible', clarity.rings > 0, `${clarity.rings} rings`);
+  check('coach tip shown on first run', clarity.coach);
+  check('next-evolution hint in HUD', /5/.test(clarity.hint), clarity.hint);
   await page.screenshot({ path: `${out}/03-gameplay.png` });
   // eat: place a bug next to the player
   const ate = await page.evaluate(async () => {
@@ -58,10 +67,8 @@ try {
   check('eating awards XP', ate);
   // level to 5 and evolve via UI
   await page.evaluate(() => window.__game.gm.session.progression.addXp(800));
-  await page.waitForTimeout(400);
-  await page.keyboard.press('KeyE');
-  await page.waitForTimeout(600);
-  check('evolution screen opens', await page.isVisible('.evolution-screen.visible'));
+  await page.waitForTimeout(1600);
+  check('evolution screen opens automatically at level 5', await page.isVisible('.evolution-screen.visible'));
   await page.screenshot({ path: `${out}/04-evolution.png` });
   await page.click('.evo-card-big >> nth=0');
   await page.click('.evolution-screen .btn-primary');
@@ -129,12 +136,65 @@ try {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/11-settings.png` });
   await page.keyboard.press('Escape');
+  // ── scrolling: short desktop window ──
+  await page.setViewportSize({ width: 1100, height: 520 });
+  await page.waitForTimeout(300);
+  await page.click('text=Collection');
+  await page.waitForTimeout(800);
+  const colScroll = await page.evaluate(async () => {
+    const b = document.querySelector('.collection-body');
+    const before = b.scrollTop;
+    b.dispatchEvent(new WheelEvent('wheel', { deltaY: 600, bubbles: true }));
+    b.scrollBy(0, 600); // what the browser does for wheel input on a scrollable element
+    await new Promise((r) => setTimeout(r, 100));
+    return { scrollable: b.scrollHeight > b.clientHeight, moved: b.scrollTop > before };
+  });
+  check('collection scrolls (short window)', colScroll.scrollable && colScroll.moved, JSON.stringify(colScroll));
+  await page.mouse.move(550, 300);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(300);
+  check('mouse wheel scrolls collection', await page.evaluate(() => document.querySelector('.collection-body').scrollTop > 0));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  await page.setViewportSize({ width: 700, height: 380 });
+  await page.click('text=Settings');
+  await page.waitForTimeout(400);
+  const setScroll = await page.evaluate(() => {
+    const m = [...document.querySelectorAll('.modal.visible')].pop();
+    return { needs: m.scrollHeight > m.clientHeight, overflowY: getComputedStyle(m).overflowY };
+  });
+  check('settings modal is scrollable when it does not fit', !setScroll.needs || setScroll.overflowY === 'auto', JSON.stringify(setScroll));
+  await page.locator('.settings-panel .btn-primary').scrollIntoViewIfNeeded();
+  await page.click('.settings-panel .btn-primary');
+  await page.waitForTimeout(300);
+  check('settings Back button reachable by scrolling', !(await page.isVisible('.modal.visible .settings-panel')));
+  await page.setViewportSize({ width: 1280, height: 720 });
   // mobile
-  const mob = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const mob = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   const mp = await mob.newPage();
   mp.on('pageerror', (e) => errors.push(`[mobile] ${e}`));
   await mp.goto('http://localhost:4179/?nosdk&debug');
   await mp.waitForFunction(() => window.__gameReady === true, null, { timeout: 60000 });
+  // touch scrolling must not be blocked on menus (world select on a small phone)
+  await mp.click('#btn-play');
+  await mp.waitForTimeout(400);
+  const touchOk = await mp.evaluate(() => {
+    const panel = document.querySelector('.world-panel');
+    const ev = new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [] });
+    panel.dispatchEvent(ev);
+    let el = panel;
+    let blocked = false;
+    while (el) {
+      if (getComputedStyle(el).touchAction === 'none') blocked = true;
+      el = el.parentElement;
+    }
+    const scroller = panel.scrollHeight > panel.clientHeight ? panel : document.querySelector('#main-menu');
+    const before = scroller.scrollTop;
+    scroller.scrollBy(0, 400);
+    return { prevented: ev.defaultPrevented, blocked, scrolled: scroller.scrollTop > before || scroller.scrollHeight <= scroller.clientHeight };
+  });
+  check('touch scrolling allowed on menus (mobile)', !touchOk.prevented && !touchOk.blocked && touchOk.scrolled, JSON.stringify(touchOk));
+  await mp.screenshot({ path: `${out}/12b-mobile-worlds.png` });
   await mp.evaluate(() => window.__game.startRun('forest'));
   await mp.waitForTimeout(1500);
   const box = await mp.locator('#joy-zone').boundingBox();

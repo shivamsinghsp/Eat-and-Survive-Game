@@ -115,6 +115,11 @@ Casual players aged 10 and up. No reading of instructions is required: controls 
 | FR-062 | Older save versions shall be migrated. | T |
 | FR-063 | Saves shall occur after important events only (debounced), never every frame. | I |
 | FR-064 | Restart shall reset all run-specific state while keeping lifetime progression. | T |
+| FR-065 | Every screen, panel and modal whose content exceeds the viewport shall be scrollable by mouse wheel and touch. | S |
+| FR-066 | Prey fleeing from the player shall be slower than the player and shall tire, so that chasing succeeds. | T |
+| FR-067 | Edible and dangerous creatures shall be clearly marked, and guide arrows shall point to the nearest food and threat. | S |
+| FR-068 | The evolution screen shall open automatically when a milestone is reached (outside boss fights). | S |
+| FR-069 | The player shall not pass through creatures that are too big to eat. | T |
 
 ## 7. Non-functional requirements
 | ID | Requirement | Verification |

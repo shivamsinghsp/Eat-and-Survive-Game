@@ -7,20 +7,20 @@ npm run build && npm run smoke  # Browser smoke test (headless Chromium, product
 node scripts/balance-sim.mjs forest 45 2   # Balance simulation (bot plays the real game)
 ```
 
-## 2. Automated test inventory (Vitest — 72 tests in 8 files)
+## 2. Automated test inventory (Vitest — 77 tests in 8 files)
 | File | Tests | Covers |
 |---|---|---|
 | `tests/eating.test.js` | 9 | size ratio rule; smaller creature eaten with correct XP; larger refused; out of range refused; duplicate prevention (XP once); bosses inedible; automatic eating in the update loop; combat kills award XP once; AI predator eats AI prey without awarding player XP |
 | `tests/progression.test.js` | 6 | thresholds through level 20 and the design values; XP accumulation and level-up events; `levelForXp` consistency; stats scale and stay in limits; gradual growth and the radius formula; invalid XP ignored |
 | `tests/evolution.test.js` | 8 | no evolution before 5; level 5 choices; invalid choice rejected; the real player entity is updated (form, ability, stats, size, radius, HP, event); level-12 choices for all 3 branches; all 3 Apex paths with inherited passive; history replays onto a fresh player; tree/data integrity |
-| `tests/ai.test.js` | 10 | StateMachine enter/exit/time; prey detects a threat and flees (distance increases); predators pick valid prey; chase timeout → RECOVER; chase abandoned when the player outgrows the predator; predators damage the player; dead creatures removed and event emitted; elites return to territory; 30 s populated simulation stays in bounds; deterministic fixed-step behaviour |
+| `tests/ai.test.js` | 13 | StateMachine enter/exit/time; prey detects a threat and flees (distance increases); predators pick valid prey; chase timeout → RECOVER; chase abandoned when the player outgrows the predator; predators damage the player; dead creatures removed and event emitted; elites return to territory; 30 s populated simulation stays in bounds; deterministic fixed-step behaviour; catchability (flee speed below the player's, stamina, chase-and-catch) |
 | `tests/save.test.js` | 9 | default save; round-trip persistence; corrupted JSON → backup + defaults; field sanitisation (tampering); impossible evolution chains rejected; v1 → v2 migration; localStorage unavailable → memory fallback; reset keeps settings; default save is a fixed point of the sanitiser |
 | `tests/lifecycle.test.js` | 10 | menu → playing (+ platform gameplayStart); locked worlds refused; pause freezes the simulation and resume restores it (+ gameplayStop/Start); death → DEAD + summary + save; restart resets run state while keeping lifetime unlocks; evolution pauses and applies; Continue after reload; later-world start offers chained evolutions; boss defeat unlocks the next world + portal carries the run; revive once per run |
-| `tests/combat.test.js` | 12 | defense mitigation; melee damage once per invulnerability window; regen delay; burn DoT and expiry; player bite and aggro; single death event; lava hazard damage; Fire Burst and Poison Spikes (damage, status, cooldown, recovery); Shadow Dash (movement, damage reduction, contact damage); ability lock rules; ability data fields |
+| `tests/combat.test.js` | 14 | defense mitigation; melee damage once per invulnerability window; regen delay; burn DoT and expiry; player bite and aggro; single death event; lava hazard damage; Fire Burst and Poison Spikes (damage, status, cooldown, recovery); Shadow Dash (movement, damage reduction, contact damage); ability lock rules; ability data fields; solid bodies (no walking through big creatures; edible ones still eaten) |
 | `tests/data.test.js` | 8 | required creature fields; no broken model references; spawn tables match world availability; world unlock chain; Sprout has enough starter prey; deterministic in-bounds layouts with a clear spawn; unique mission and achievement ids; translation key parity |
 
 ## 3. Browser smoke test (`scripts/smoke-test.mjs`)
-It runs the **production build** in headless Chromium (SwiftShader WebGL) and performs these 16 checks:
+It runs the **production build** in headless Chromium (SwiftShader WebGL) and performs the following core checks (16 in 1.0.0):
 1. main menu visible;
 2. Play → world select → gameplay;
 3. keyboard movement;
@@ -36,15 +36,22 @@ It runs the **production build** in headless Chromium (SwiftShader WebGL) and pe
 15. a mobile context (844×390, touch) shows the joystick;
 16. **no console errors or page errors** across the whole run.
 
+Added in 1.1.0 (9 more checks, 25 total):
+* the guide arrow, edible/danger rings, coach tip and the HUD evolution hint are visible;
+* the evolution screen opens automatically at level 5;
+* the collection scrolls in a 1100×520 window (scripted scroll and mouse wheel);
+* Settings is scrollable at 700×380 and its Back button can be reached;
+* on a 390×700 touch phone, menu touch-moves are not prevented and no ancestor has `touch-action: none`.
+
 It also saves 12 screenshots (menu, worlds, gameplay, evolution, ability, pause, boss, death, each world, collection, settings, mobile).
 
 ## 4. Results (executed 2026-12-15, Node 22.23.5, Chromium from Playwright)
 | Suite | Executed | Passed | Failed |
 |---|---|---|---|
-| Vitest | 72 | 72 | 0 |
-| Browser smoke | 16 | 16 | 0 |
+| Vitest | 77 | 77 | 0 |
+| Browser smoke | 25 | 25 | 0 |
 | Production build (`vite build`) | ✓ | ✓ | — |
-| Balance sim (forest → dragon, seeds 1–3, 60 sim-min) | 3 | 2 full clears (23.0 and 19.5 sim-min); 1 run (Magma Drake build) beat two bosses, then stopped at the Ice Titan after 6 deaths (the bot's limit) | — |
+| Balance sim (forest → dragon, seeds 1–3, 40 sim-min, v1.1) | 3 | **3 full clears** (19.8, 13.6 and 18.4 sim-min, including deaths); level 5 at 1.1–1.5 min; level 12 at 5.0–6.0 min | — |
 
 Failures found and fixed during QA (see `CHANGELOG.md`):
 * evolution-screen toasts overlapping;

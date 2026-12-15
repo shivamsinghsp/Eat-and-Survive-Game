@@ -126,3 +126,23 @@ describe('AbilitySystem', () => {
     }
   });
 });
+
+describe('Solid bodies', () => {
+  it('the player cannot walk through a creature that is too big to eat', () => {
+    const { session } = makeSession();
+    const p = session.player;
+    const turtle = addCreature(session, 'forest_turtle', 0, 2);
+    turtle.speed = 0;
+    for (let i = 0; i < 120; i++) session.update(1 / 60, { x: 0, z: 1 });
+    const d = p.position.distanceTo(turtle.position);
+    expect(d).toBeGreaterThan((p.radius + turtle.radius) * 0.85);
+  });
+
+  it('edible creatures are not pushed – they get eaten', () => {
+    const { session } = makeSession();
+    const bug = addCreature(session, 'tiny_bug', 0, 1.2);
+    bug.speed = 0;
+    for (let i = 0; i < 60; i++) session.update(1 / 60, { x: 0, z: 1 });
+    expect(bug.consumed).toBe(true);
+  });
+});

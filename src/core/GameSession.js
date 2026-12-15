@@ -142,6 +142,7 @@ export class GameSession {
     this.combat.updateDashContact();
     this.creatureManager.update(dt);
     this.bossController.update(dt);
+    this._resolveBodies();
     this._rebuildGrid();
     this.combat.updatePlayerBite(dt);
     this.eating.update(dt);
@@ -171,6 +172,37 @@ export class GameSession {
     if (this.physics?.active) {
       const t = this.physics.playerBody.translation();
       if (Math.abs(t.x - p.position.x) > 0.01 || Math.abs(t.z - p.position.z) > 0.01) this.physics.setPlayerPosition(p.position.x, p.position.z);
+    }
+  }
+
+  /**
+   * Solid bodies: the player cannot pass through creatures that are too big to eat (and they cannot pass
+   * through the player). Overlap is split by mass (size²); bosses are 4× heavier. Edible creatures are
+   * not pushed – touching them means eating them.
+   */
+  _resolveBodies() {
+    const p = this.player;
+    if (!p.alive) return;
+    const near = this.creatureGrid.query(p.position.x, p.position.z, p.radius + 8, this._bodyNear || (this._bodyNear = []));
+    for (const c of near) {
+      if (c === p || !c.alive || c.kind === 'player') continue;
+      if (c.kind !== 'boss' && EatingSystem.sizeAllows(p.size, c.size)) continue; // edible: touching = eating
+      const dx = p.position.x - c.position.x;
+      const dz = p.position.z - c.position.z;
+      const minD = (p.radius + c.radius) * 0.92;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= minD * minD) continue;
+      const d = Math.sqrt(d2) || 0.001;
+      const nx = d > 0.001 ? dx / d : Math.sin(p.heading + Math.PI);
+      const nz = d > 0.001 ? dz / d : Math.cos(p.heading + Math.PI);
+      const overlap = minD - d;
+      const mp = p.size * p.size;
+      const mc = c.size * c.size * (c.kind === 'boss' ? 4 : 1);
+      const kp = mc / (mp + mc);
+      this.movePlayer(nx * overlap * kp, nz * overlap * kp);
+      c.position.x -= nx * overlap * (1 - kp);
+      c.position.z -= nz * overlap * (1 - kp);
+      this.obstacles.resolveCircle(c.position, c.radius);
     }
   }
 

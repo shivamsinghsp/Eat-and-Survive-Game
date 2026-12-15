@@ -11,6 +11,7 @@
   .logo { text-align: center; }
   .logo-main { transform-origin: center; }
   .world-panel { position: absolute; inset: 12px; width: auto; max-height: none; z-index: 5; }
+  .menu-screen { justify-content: flex-start; }
   .world-grid { grid-template-columns: 1fr; }
   .mission-card { width: 180px; }
   .hud-bars { width: 160px; }

@@ -348,6 +348,16 @@ export class Game {
     b.on(EV.ABILITY_FAILED, (e) => {
       if (e.reason === 'cooldown') A.play('hover');
     });
+    // Open the evolution screen automatically as soon as a milestone is reached (the game pauses while it is open).
+    // Deferred slightly so the level-up feedback is seen first; skipped during boss fights (button stays available).
+    b.on(EV.EVOLUTION_AVAILABLE, () => {
+      setTimeout(() => {
+        const s = this.gm.session;
+        if (!s || this.gm.state !== GameState.PLAYING || !s.evolution.isAvailable()) return;
+        if (s.boss && s.boss.alive) return;
+        this.gm.openEvolution();
+      }, 900);
+    });
     b.on(EV.LEVEL_UP, () => {
       const p = this.gm.session.player;
       this.fx.shockwave(p.position.x, p.position.z, 3 + p.radius * 2, 0xffe066, 0.6);
