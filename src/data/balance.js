@@ -1,0 +1,90 @@
+// Global balancing parameters. Every tunable gameplay number lives here or in the other data files;
+// systems read them instead of hard-coding values.
+export const BALANCE = Object.freeze({
+  maxLevel: 20,
+  /** Cumulative XP required to reach level (index + 1). Level 1 = 0 XP. */
+  xpThresholds: Object.freeze([
+    0, 100, 250, 450, 700, 1020, 1420, 1900, 2460, 3110, 3860, 4720, 5700, 6800, 8050, 9450, 11010,
+    12740, 14640, 16740,
+  ]),
+  /** Levels where an evolution choice becomes available (stage 1, 2, 3). */
+  evolutionLevels: Object.freeze([5, 12, 20]),
+
+  eat: Object.freeze({
+    sizeRatio: 1.2, // eater.size must be >= target.size * sizeRatio
+    rangePadding: 0.45, // world units beyond touching radii
+    healFraction: 0.04, // fraction of max HP restored per creature eaten
+  }),
+
+  growth: Object.freeze({
+    perLevel: 0.06, // size multiplier gained per level
+    radiusPerSize: 0.5, // world-unit collision radius per size rating
+    maxSize: 5.5, // hard cap on player size rating (protects camera + collision)
+    smoothing: 4, // visual scale interpolation rate
+  }),
+
+  levelStatGrowth: Object.freeze({ health: 0.08, attack: 0.07, defense: 0.05, speed: 0.01 }),
+
+  player: Object.freeze({
+    acceleration: 34,
+    deceleration: 26,
+    turnRate: 12,
+    invulnTime: 0.55,
+    regenDelay: 3.5, // seconds after damage before regeneration resumes
+    baseRegen: 1.5, // HP/s at regen 1.0
+    biteCooldown: 0.5,
+    biteRange: 0.55,
+    reviveHealth: 0.5,
+  }),
+
+  dash: Object.freeze({ unlockLevel: 3, cooldown: 3.2, duration: 0.2, speedMultiplier: 3.0 }),
+
+  combat: Object.freeze({
+    defenseK: 40, // damage reduction = def / (def + K)
+    minDamage: 1,
+    knockback: 6,
+    creatureInvuln: 0.15,
+    attackRangePadding: 0.4,
+  }),
+
+  ai: Object.freeze({
+    thinkInterval: 0.2,
+    maxChaseTime: 6,
+    recoverTime: 2.5,
+    fleeCalmTime: 2.0,
+    lowHealthFlee: 0.25,
+    aggroDuration: 7,
+    separationWeight: 1.4,
+    avoidWeight: 2.2,
+    wanderJitter: 1.6,
+    animationCullDistance: 70,
+    predatorGrowthPerMeal: 0.0, // keep ecosystem stable
+  }),
+
+  spawn: Object.freeze({
+    respawnDelay: 2.0,
+    minPlayerDistance: 14,
+    maxSpawnPerTick: 3,
+    pickupLifetime: 25,
+  }),
+
+  camera: Object.freeze({
+    fov: 50,
+    baseHeight: 15,
+    baseDistance: 10.5,
+    zoomPerSize: 0.42,
+    maxZoom: 2.7,
+    followRate: 6,
+    zoomRate: 2,
+    lookAhead: 1.2,
+  }),
+
+  scoring: Object.freeze({ xpWeight: 1, bossBonus: 2500, perMinute: 50 }),
+});
+
+export function xpForLevel(level) {
+  const t = BALANCE.xpThresholds;
+  if (level <= 1) return 0;
+  if (level > t.length) return t[t.length - 1];
+  return t[level - 1];
+}
